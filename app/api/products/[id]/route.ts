@@ -1,11 +1,17 @@
 import { isUuid, readJson, requireAdmin } from "@/lib/api/admin";
 import type { ProductKind } from "@/lib/orders";
-import { mapProduct, productSelect, productUpdateFromInput } from "@/lib/products";
+import {
+  mapProduct,
+  productLegacySelect,
+  productSelect,
+  productUpdateFromInput,
+} from "@/lib/products";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 function mapped(row: {
   id: unknown;
   slug: unknown;
+  family_slug?: unknown;
   name: unknown;
   description: unknown;
   price_kobo: unknown;
@@ -14,13 +20,17 @@ function mapped(row: {
   front_cover_path?: unknown;
   back_cover_path?: unknown;
   design_cover_path?: unknown;
+  author_photo_path?: unknown;
   file_path?: unknown;
   is_display?: unknown;
   about?: unknown;
+  author_name?: unknown;
+  author_bio?: unknown;
 }) {
   return mapProduct({
     id: String(row.id),
     slug: String(row.slug),
+    family_slug: row.family_slug ? String(row.family_slug) : null,
     name: String(row.name),
     description: row.description ? String(row.description) : "",
     price_kobo: Number(row.price_kobo),
@@ -29,16 +39,22 @@ function mapped(row: {
     front_cover_path: row.front_cover_path ? String(row.front_cover_path) : null,
     back_cover_path: row.back_cover_path ? String(row.back_cover_path) : null,
     design_cover_path: row.design_cover_path ? String(row.design_cover_path) : null,
+    author_photo_path: row.author_photo_path ? String(row.author_photo_path) : null,
     file_path: row.file_path ? String(row.file_path) : null,
     is_display: Boolean(row.is_display),
     about: row.about ? String(row.about) : "",
+    author_name: row.author_name ? String(row.author_name) : null,
+    author_bio: row.author_bio ? String(row.author_bio) : null,
   });
 }
 
 async function findProduct(id: string) {
   const admin = createAdminClient();
-  const { data } = await admin.from("products").select(productSelect).eq("id", id).maybeSingle();
-  return data;
+  let result = await admin.from("products").select(productSelect).eq("id", id).maybeSingle();
+  if (result.error && result.error.message?.includes("column")) {
+    result = await admin.from("products").select(productLegacySelect).eq("id", id).maybeSingle();
+  }
+  return result.data;
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -60,16 +76,24 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (clearError) {
       return Response.json({ error: "The display book could not be updated." }, { status: 500 });
     }
-    const { data, error } = await admin
+    let displayResult = await admin
       .from("products")
       .update({ is_display: true })
       .eq("id", id)
       .select(productSelect)
       .single();
-    if (error || !data) {
+    if (displayResult.error && displayResult.error.message?.includes("column")) {
+      displayResult = await admin
+        .from("products")
+        .update({ is_display: true })
+        .eq("id", id)
+        .select(productLegacySelect)
+        .single();
+    }
+    if (displayResult.error || !displayResult.data) {
       return Response.json({ error: "The display book could not be updated." }, { status: 500 });
     }
-    return Response.json({ product: mapped(data) });
+    return Response.json({ product: mapped(displayResult.data) });
   }
 
   const current = mapped(existing);
@@ -89,15 +113,27 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     }
   }
 
-  const { data, error } = await admin
+  let updateResult = await admin
     .from("products")
     .update(parsed.product)
     .eq("id", id)
     .select(productSelect)
     .single();
 
-  if (error || !data) return Response.json({ error: "The product could not be updated." }, { status: 500 });
-  return Response.json({ product: mapped(data) });
+  if (updateResult.error && updateResult.error.message?.includes("column")) {
+    const { author_name, author_bio, author_photo_path, ...legacyPayload } = parsed.product as any;
+    updateResult = await admin
+      .from("products")
+      .update(legacyPayload)
+      .eq("id", id)
+      .select(productLegacySelect)
+      .single();
+  }
+
+  if (updateResult.error || !updateResult.data) {
+    return Response.json({ error: "The product could not be updated." }, { status: 500 });
+  }
+  return Response.json({ product: mapped(updateResult.data) });
 }
 
 export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
@@ -123,9 +159,12 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
     );
   }
 
-  const covers = [existing.front_cover_path, existing.back_cover_path, existing.design_cover_path].filter(
-    (path): path is string => typeof path === "string" && path.length > 0,
-  );
+  const covers = [
+    existing.front_cover_path,
+    existing.back_cover_path,
+    existing.design_cover_path,
+    (existing as any).author_photo_path,
+  ].filter((path): path is string => typeof path === "string" && path.length > 0);
   if (covers.length > 0) await admin.storage.from("covers").remove(covers);
   if (typeof existing.file_path === "string" && existing.file_path) {
     await admin.storage.from("ebooks").remove([existing.file_path]);

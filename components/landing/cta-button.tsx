@@ -2,10 +2,10 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const primaryClassName =
-  "inline-flex h-[52px] shrink-0 cursor-pointer items-center justify-center gap-[8px] rounded-[8px] border-0 bg-[#296cf0] px-4 py-[12px] font-semibold text-[15px] leading-[normal] whitespace-nowrap text-white sm:px-[22px] sm:text-[16px]";
+  "inline-flex h-auto min-h-[50px] max-w-full cursor-pointer items-center justify-center gap-[10px] rounded-full border-0 bg-[color:var(--shop-accent)] px-5 py-[12px] text-center font-semibold text-[14px] tracking-[0.02em] leading-[1.25] text-[color:var(--shop-accent-contrast)] transition-[transform,background-color,box-shadow] duration-300 hover:bg-[color:var(--shop-accent-strong)] hover:shadow-[0_14px_34px_rgba(26,75,142,0.28)] active:scale-[0.98] sm:h-[50px] sm:shrink-0 sm:px-7 sm:text-[15px] sm:whitespace-nowrap";
 
 const outlineClassName =
-  "inline-flex h-[52px] shrink-0 cursor-pointer items-center justify-center gap-[8px] rounded-[8px] border border-solid border-[#296cf0] bg-[#f8fdf8] px-4 py-[12px] font-semibold text-[15px] leading-[normal] whitespace-nowrap text-[#048bdc] sm:px-[22px] sm:text-[16px]";
+  "inline-flex h-auto min-h-[50px] max-w-full cursor-pointer items-center justify-center gap-[10px] rounded-full border border-solid border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-5 py-[12px] text-center font-semibold text-[14px] tracking-[0.02em] leading-[1.25] text-[color:var(--shop-ink)] transition-[transform,background-color,border-color,color] duration-300 hover:border-[color:var(--shop-ink)] hover:bg-[color:var(--shop-surface-muted)] active:scale-[0.98] sm:h-[50px] sm:shrink-0 sm:px-7 sm:text-[15px] sm:whitespace-nowrap";
 
 type CtaButtonProps = ComponentProps<"button"> & {
   variant?: "primary" | "outline";
@@ -20,10 +20,7 @@ export function CtaButton({
   return (
     <button
       type={type}
-      className={cn(
-        variant === "outline" ? outlineClassName : primaryClassName,
-        className,
-      )}
+      className={cn(variant === "outline" ? outlineClassName : primaryClassName, className)}
       {...props}
     />
   );
@@ -33,17 +30,10 @@ type CtaLinkProps = ComponentProps<"a"> & {
   variant?: "primary" | "outline";
 };
 
-export function CtaLink({
-  variant = "primary",
-  className,
-  ...props
-}: CtaLinkProps) {
+export function CtaLink({ variant = "primary", className, ...props }: CtaLinkProps) {
   return (
     <a
-      className={cn(
-        variant === "outline" ? outlineClassName : primaryClassName,
-        className,
-      )}
+      className={cn(variant === "outline" ? outlineClassName : primaryClassName, className)}
       {...props}
     />
   );

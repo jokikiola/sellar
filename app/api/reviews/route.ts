@@ -1,16 +1,8 @@
 import { readJson, requireAdmin } from "@/lib/api/admin";
-import { defaultReviews, mapReview, reviewFromInput, reviewSelect } from "@/lib/reviews";
+import { defaultReviews, mapReview, reviewFromInput, reviewLegacySelect, reviewSelect } from "@/lib/reviews";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-function mapped(row: {
-  id: unknown;
-  author_name: unknown;
-  rating: unknown;
-  body: unknown;
-  created_at: unknown;
-  status?: unknown;
-  rejection_reason?: unknown;
-}) {
+function mapped(row: Record<string, unknown>) {
   return mapReview({
     id: String(row.id),
     author_name: String(row.author_name),
@@ -19,6 +11,9 @@ function mapped(row: {
     created_at: String(row.created_at),
     status: row.status ? String(row.status) : "approved",
     rejection_reason: row.rejection_reason ? String(row.rejection_reason) : null,
+    product_id: row.product_id ? String(row.product_id) : null,
+    book_slug: row.book_slug ? String(row.book_slug) : null,
+    book_title: row.book_title ? String(row.book_title) : null,
   });
 }
 
@@ -27,12 +22,24 @@ export async function GET(request: Request) {
   if (denied) return denied;
 
   const admin = createAdminClient();
-  const { data, error } = await admin
+  let { data, error } = await admin
     .from("reviews")
     .select(reviewSelect)
     .order("created_at", { ascending: false });
-  if (error || !data) return Response.json({ error: "Reviews could not be loaded." }, { status: 500 });
-  return Response.json({ reviews: data.map((row) => mapped(row)) });
+
+  let rows: Array<Record<string, unknown>> | null = data as Array<Record<string, unknown>> | null;
+
+  if (error && error.message?.includes("column")) {
+    const fallback = await admin
+      .from("reviews")
+      .select(reviewLegacySelect)
+      .order("created_at", { ascending: false });
+    rows = fallback.data as Array<Record<string, unknown>> | null;
+    error = fallback.error;
+  }
+
+  if (error || !rows) return Response.json({ error: "Reviews could not be loaded." }, { status: 500 });
+  return Response.json({ reviews: rows.map((row) => mapped(row)) });
 }
 
 export async function POST(request: Request) {
@@ -46,14 +53,25 @@ export async function POST(request: Request) {
   if ("error" in parsed) return Response.json({ error: parsed.error }, { status: 400 });
 
   const admin = createAdminClient();
-  const { data, error } = await admin
+  const insertPayload = { ...parsed.review, status: "approved" };
+
+  let res = await admin
     .from("reviews")
-    .insert({ ...parsed.review, status: "approved" })
+    .insert(insertPayload)
     .select(reviewSelect)
     .single();
 
-  if (error || !data) return Response.json({ error: "The review could not be created." }, { status: 500 });
-  return Response.json({ review: mapped(data) }, { status: 201 });
+  if (res.error && res.error.message?.includes("column")) {
+    const { product_id, book_slug, book_title, ...legacyPayload } = insertPayload;
+    res = await admin
+      .from("reviews")
+      .insert(legacyPayload)
+      .select(reviewLegacySelect)
+      .single();
+  }
+
+  if (res.error || !res.data) return Response.json({ error: "The review could not be created." }, { status: 500 });
+  return Response.json({ review: mapped(res.data) }, { status: 201 });
 }
 
 export function OPTIONS() {

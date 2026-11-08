@@ -53,14 +53,16 @@ export function DashboardView({ initialRange, initialSales }: { initialRange: Da
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.03em]">Dashboard</h1>
-          <p className="mt-1 text-[14px] text-[#3d4650]">
+          <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] text-[color:var(--shop-ink)]">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-[14px] text-[color:var(--shop-muted)]">
             {sales.orderCount} {sales.orderCount === 1 ? "order" : "orders"} in this period · {sales.reviewCount} {sales.reviewCount === 1 ? "review" : "reviews"} · {sales.productCount} {sales.productCount === 1 ? "book" : "books"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select value={preset} onValueChange={(value) => { if (isPreset(value)) choose(value); }}>
-            <SelectTrigger className="h-10 w-[140px] rounded-lg border-[#e4e8eb] bg-white px-3 text-[14px]">
+            <SelectTrigger className="h-10 w-[140px] rounded-[10px] border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-3 text-[14px] text-[color:var(--shop-ink)]">
               <SelectValue>{(value) => presetLabel(value)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -76,11 +78,11 @@ export function DashboardView({ initialRange, initialSales }: { initialRange: Da
         {stats.map((stat) => (
           <Card key={stat.label} size="sm">
             <CardHeader>
-              <CardTitle className="text-[13px] font-medium text-[#3d4650]">{stat.label}</CardTitle>
+              <CardTitle className="text-[13px] font-medium text-[color:var(--shop-muted)]">{stat.label}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-[22px] font-semibold tracking-[-0.03em]">{stat.value}</p>
-              <p className={cn("mt-1 flex items-center gap-2 text-[12px] text-[#3d4650]")}>
+              <p className="font-display text-[24px] font-medium tracking-[-0.02em] text-[color:var(--shop-ink)]">{stat.value}</p>
+              <p className={cn("mt-1 flex items-center gap-2 text-[12px] text-[color:var(--shop-muted)]")}>
                 {comparing ? (
                   <>
                     <GrowthLabel value={stat.growth ?? null} />

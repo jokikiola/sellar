@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { mapProduct, productSelect, type BookProduct } from "@/lib/products";
+import { groupCatalogBooks, mapProduct, productSelect, type CatalogBook } from "@/lib/products";
 import { mapOrder, orderSelect, type CustomerOrder, type OrderRow, type OrderStatus, orderStatuses } from "@/lib/orders";
 import type { AdminUser } from "@/lib/admin/store";
 
@@ -108,18 +108,33 @@ export async function pageUsers(
 export async function pageBooks(
   admin: SupabaseClient,
   filters: { page: number; q: string; kind: "" | "hard_copy" | "e_copy" },
-): Promise<ListPage<BookProduct>> {
-  let query = admin.from("products").select(productSelect, { count: "exact" }).order("name");
-  if (filters.kind) query = query.eq("kind", filters.kind);
+): Promise<ListPage<CatalogBook>> {
+  let query = admin.from("products").select(productSelect).order("name");
   const pattern = searchPattern(filters.q);
-  if (pattern) query = query.or(`name.ilike.${pattern},slug.ilike.${pattern}`);
+  if (pattern) {
+    query = query.or(`name.ilike.${pattern},slug.ilike.${pattern},family_slug.ilike.${pattern},author_name.ilike.${pattern}`);
+  }
 
-  const { data, error, count } = await query.range(filters.page * adminPageSize, filters.page * adminPageSize + adminPageSize - 1);
+  let data: any[] | null = null;
+  let error: any = null;
+
+  const result = await query;
+  data = result.data;
+  error = result.error;
+
+  if (error && error.message?.includes("column")) {
+    let fallbackQuery = admin.from("products").select("id, slug, name, description, price_kobo, delivery_fee_kobo, kind, front_cover_path, back_cover_path, design_cover_path, file_path, is_display, about").order("name");
+    if (pattern) fallbackQuery = fallbackQuery.or(`name.ilike.${pattern},slug.ilike.${pattern}`);
+    const fallback = await fallbackQuery;
+    data = fallback.data;
+    error = fallback.error;
+  }
   if (error || !data) return blank(filters.page);
-  const items = data.map((row) =>
+  const products = data.map((row) =>
     mapProduct({
       id: String(row.id),
       slug: String(row.slug),
+      family_slug: row.family_slug ? String(row.family_slug) : null,
       name: String(row.name),
       description: row.description ? String(row.description) : "",
       price_kobo: Number(row.price_kobo),
@@ -128,12 +143,20 @@ export async function pageBooks(
       front_cover_path: row.front_cover_path ? String(row.front_cover_path) : null,
       back_cover_path: row.back_cover_path ? String(row.back_cover_path) : null,
       design_cover_path: row.design_cover_path ? String(row.design_cover_path) : null,
+      author_photo_path: row.author_photo_path ? String(row.author_photo_path) : null,
       file_path: row.file_path ? String(row.file_path) : null,
       is_display: Boolean(row.is_display),
       about: row.about ? String(row.about) : "",
+      author_name: row.author_name ? String(row.author_name) : null,
+      author_bio: row.author_bio ? String(row.author_bio) : null,
     }),
   );
-  return pageResult(items, filters.page, count ?? items.length);
+  let books = groupCatalogBooks(products);
+  if (filters.kind) {
+    books = books.filter((book) => book.formats.some((format) => format.kind === filters.kind));
+  }
+  const start = filters.page * adminPageSize;
+  return pageResult(books.slice(start, start + adminPageSize), filters.page, books.length);
 }
 
 export function readPage(value: string | null) {

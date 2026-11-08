@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { useState } from "react";
 import { signUp } from "@/app/actions/auth";
-import { AtIcon, SmsIcon, UserIcon } from "@/components/icons";
-import { createClient } from "@/lib/supabase/client";
-import { safeNextPath } from "@/lib/navigation";
 import { AuthPanel } from "@/components/auth/auth-panel";
 import { GoogleLogo } from "@/components/auth/google-logo";
+import { AtIcon, SmsIcon, UserIcon } from "@/components/icons";
 import { CtaButton } from "@/components/landing/cta-button";
 import { Footer } from "@/components/landing/footer";
 import { HeaderNav } from "@/components/landing/header-nav";
 import { InputField } from "@/components/ui/input-field";
 import { SuccessDialog } from "@/components/ui/success-dialog";
+import { safeNextPath } from "@/lib/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 export default function CreateAccountPage() {
   const [error, setError] = useState<string | null>(null);
@@ -20,13 +20,13 @@ export default function CreateAccountPage() {
   const [pending, setPending] = useState(false);
 
   return (
-    <div className="relative mx-auto w-full max-w-[1440px] bg-[#fdfdfd]">
-      <section className="relative w-full overflow-x-clip desk:h-[1178px] desk:overflow-clip">
-        <HeaderNav variant="auth" className="desk:top-[63px]" />
-        <div className="flex w-full flex-col items-center px-5 pt-8 pb-12 desk:absolute desk:top-[165px] desk:left-[110px] desk:h-[848px] desk:w-[1221px] desk:flex-row desk:items-start desk:px-0 desk:pt-0 desk:pb-0">
+    <div className="relative flex min-h-dvh w-full flex-col bg-[color:var(--shop-bg)] text-[color:var(--shop-ink)]">
+      <HeaderNav variant="auth" />
+      <section className="mx-auto flex w-full max-w-[1280px] flex-1 items-center justify-center px-4 pt-6 pb-14 sm:px-5 sm:pt-8 sm:pb-16 desk:pt-32 desk:pb-24">
+        <div className="grid w-full max-w-[1060px] grid-cols-1 items-stretch gap-8 desk:grid-cols-[500px_minmax(0,1fr)] desk:gap-12">
           <AuthPanel />
           <form
-            className="flex w-full max-w-[460px] flex-col desk:mt-[63px] desk:ml-[100px] desk:w-[460px]"
+            className="mx-auto flex w-full min-w-0 max-w-[480px] flex-col justify-center rounded-[24px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] p-5 shadow-[0_24px_70px_rgba(12,23,38,0.06)] sm:rounded-[32px] sm:p-10 desk:max-w-none"
             onSubmit={async (event) => {
               event.preventDefault();
               const form = event.currentTarget;
@@ -51,25 +51,28 @@ export default function CreateAccountPage() {
               onClose={() => setNotice(null)}
               action={{ href: "/sign-in", label: "Sign in" }}
             />
-            <h1 className="m-0 font-medium text-[32px] leading-[100%] text-[#14181b] desk:text-[40px]">
+            <span className="text-[11px] font-semibold tracking-[0.18em] text-[color:var(--shop-accent)] uppercase">
+              New Reader
+            </span>
+            <h1 className="mt-2 font-display text-[34px] leading-[1.05] text-[color:var(--shop-ink)] sm:text-[40px]">
               Create Account
             </h1>
-            <p className="mt-[8px] font-medium text-[16px] leading-[20px] text-[#637A87]">
-              Kindly enter the correct details to get started
+            <p className="mt-2 font-normal text-[15px] leading-[1.6] text-[color:var(--shop-muted)]">
+              Kindly enter the correct details to get started.
             </p>
-            <div className="mt-5 flex flex-col gap-6 desk:mt-[20px] desk:gap-[24px]">
+            <div className="mt-6 flex flex-col gap-5">
               <InputField
                 label="Full Name"
                 name="name"
                 placeholder="Enter your full name"
-                icon={<UserIcon size={20} />}
+                icon={<UserIcon size={20} color="currentColor" />}
               />
               <InputField
                 label="Email Address"
                 name="email"
                 type="email"
                 placeholder="Enter your email address"
-                icon={<SmsIcon size={20} />}
+                icon={<SmsIcon size={20} color="currentColor" />}
               />
               <InputField
                 label="Password"
@@ -77,40 +80,40 @@ export default function CreateAccountPage() {
                 type="password"
                 placeholder="Enter a strong password"
                 minLength={8}
-                icon={<AtIcon size={20} />}
+                icon={<AtIcon size={20} color="currentColor" />}
               />
-              <label className="flex items-start gap-[8px] font-medium text-[16px] leading-[20px] text-[#4F616C] sm:items-center">
+              <label className="flex items-start gap-2.5 font-medium text-[14px] leading-[1.5] text-[color:var(--shop-ink-soft)] sm:items-center">
                 <input
                   type="checkbox"
                   required
-                  className="mt-0.5 size-[18px] shrink-0 rounded-[4px] border border-solid border-[#e4e8eb] sm:mt-0"
+                  className="mt-0.5 size-4 shrink-0 rounded border border-[color:var(--shop-line)] accent-[color:var(--shop-accent)] sm:mt-0"
                 />
                 <span>
                   I agree to{" "}
-                  <Link href="/terms" className="text-[#296cf0]">
+                  <Link href="/terms" className="font-semibold text-[color:var(--shop-accent)] hover:underline">
                     Terms of Service
                   </Link>{" "}
                   and{" "}
-                  <Link href="/privacy" className="text-[#296cf0]">
+                  <Link href="/privacy" className="font-semibold text-[color:var(--shop-accent)] hover:underline">
                     Privacy Policy
                   </Link>
                 </span>
               </label>
               {error ? (
-                <p className="font-medium text-[14px] leading-[18px] text-[#b42318]">{error}</p>
+                <p className="font-medium text-[14px] leading-[18px] text-red-500">{error}</p>
               ) : null}
-              <CtaButton type="submit" disabled={pending} className="h-[60px] w-full">
+              <CtaButton type="submit" disabled={pending} className="h-[54px] w-full">
                 Create an account
               </CtaButton>
-              <div className="relative flex h-[28px] items-center justify-center">
-                <span className="absolute inset-x-0 top-1/2 h-px bg-[#e4e8eb]" />
-                <span className="relative bg-[#fdfdfd] px-[8px] text-[16px] text-[#626262]">
+              <div className="relative flex h-[24px] items-center justify-center">
+                <span className="absolute inset-x-0 top-1/2 h-px bg-[color:var(--shop-line)]" />
+                <span className="relative bg-[color:var(--shop-surface)] px-3 text-[13px] text-[color:var(--shop-muted)]">
                   Or
                 </span>
               </div>
               <button
                 type="button"
-                className="flex h-[58px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[8px] border border-solid border-[#e4e8eb] bg-white font-semibold text-[16px] text-[#14181b]"
+                className="flex h-[54px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] font-semibold text-[15px] text-[color:var(--shop-ink)] transition-colors hover:bg-[color:var(--shop-surface-muted)]"
                 onClick={async () => {
                   const supabase = createClient();
                   if (!supabase) {
@@ -130,9 +133,9 @@ export default function CreateAccountPage() {
                 <GoogleLogo />
                 Sign up using Google
               </button>
-              <p className="text-center font-medium text-[16px] leading-[20px] text-[#4F616C]">
+              <p className="text-center font-medium text-[14.5px] text-[color:var(--shop-ink-soft)]">
                 Not new here?{" "}
-                <Link href="/sign-in" className="font-bold text-[#296cf0]">
+                <Link href="/sign-in" className="font-bold text-[color:var(--shop-accent)] hover:underline">
                   Sign into your account
                 </Link>
               </p>

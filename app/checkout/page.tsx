@@ -1,10 +1,11 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { CheckoutModal } from "@/components/checkout/checkout-modal";
-import { CheckoutCardSkeleton } from "@/components/landing/section-skeletons";
 import { CheckoutShell } from "@/components/checkout/checkout-shell";
+import { CtaLink } from "@/components/landing/cta-button";
+import { CheckoutCardSkeleton } from "@/components/landing/section-skeletons";
 import { getPendingOrder } from "@/lib/orders.server";
 import { listBookProducts } from "@/lib/products.server";
-import Link from "next/link";
 
 async function CheckoutGate({
   searchParams,
@@ -16,13 +17,18 @@ async function CheckoutGate({
 
   if (!order) {
     return (
-      <div className="relative z-[2] w-full max-w-[480px] rounded-[16px] bg-white px-5 py-8 text-center shadow-[0_8px_32px_rgba(20,24,27,0.08)]">
-        <p className="font-medium text-[16px] leading-[22px] text-[#14181b]">
+      <div className="relative z-[2] w-full max-w-[480px] rounded-[28px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-6 py-9 text-center shadow-[0_24px_70px_rgba(12,23,38,0.06)]">
+        <p className="font-display text-[22px] text-[color:var(--shop-ink)]">
           There is no unpaid order yet.
         </p>
-        <Link href="/place-order?format=hard-copy" className="mt-4 inline-block font-semibold text-[16px] text-[#296cf0]">
-          Place an order
-        </Link>
+        <p className="mt-2 text-[14px] text-[color:var(--shop-muted)]">
+          Select a book format from the catalog to begin a new order.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <CtaLink href="/place-order?format=hard-copy">
+            Place an order
+          </CtaLink>
+        </div>
       </div>
     );
   }

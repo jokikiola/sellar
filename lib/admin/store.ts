@@ -2,10 +2,10 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mapFaq } from "@/lib/faqs";
 import { defaultLegalPages, mapLegalPage } from "@/lib/legal";
-import { averageRating, mapReview, type BookReview } from "@/lib/reviews";
+import { averageRating, mapReview, reviewLegacySelect, reviewSelect, type BookReview } from "@/lib/reviews";
 import { formatDay } from "@/lib/money";
 import { mapOrder, orderSelect, type CustomerOrder, type OrderStatus } from "@/lib/orders";
-import { mapProduct, productSelect, type BookProduct } from "@/lib/products";
+import { defaultBookProducts, mapProduct, productLegacySelect, productSelect, type BookProduct } from "@/lib/products";
 import { growthPercent, previousRange, withinRange, type DateRange, type Growth } from "@/lib/admin/range";
 
 const paidStatuses = new Set<OrderStatus>(["awaiting", "confirmed", "transit", "delivered"]);
@@ -205,15 +205,26 @@ export async function loadUsers(admin: SupabaseClient): Promise<AdminUser[]> {
 }
 
 export async function loadProducts(admin: SupabaseClient) {
-  const { data, error } = await admin
+  let { data, error } = await admin
     .from("products")
     .select(productSelect)
     .order("name");
-  if (error || !data) return [];
+
+  if (error && error.message?.includes("column")) {
+    const fallback = await admin
+      .from("products")
+      .select(productLegacySelect)
+      .order("name");
+    data = fallback.data as any;
+    error = fallback.error;
+  }
+
+  if (error || !data?.length) return defaultBookProducts;
   return data.map((row) =>
     mapProduct({
       id: String(row.id),
       slug: String(row.slug),
+      family_slug: (row as { family_slug?: string }).family_slug ? String((row as { family_slug?: string }).family_slug) : null,
       name: String(row.name),
       description: row.description ? String(row.description) : "",
       price_kobo: Number(row.price_kobo),
@@ -222,20 +233,35 @@ export async function loadProducts(admin: SupabaseClient) {
       front_cover_path: row.front_cover_path ? String(row.front_cover_path) : null,
       back_cover_path: row.back_cover_path ? String(row.back_cover_path) : null,
       design_cover_path: row.design_cover_path ? String(row.design_cover_path) : null,
+      author_photo_path: (row as any).author_photo_path ? String((row as any).author_photo_path) : null,
       file_path: row.file_path ? String(row.file_path) : null,
       is_display: Boolean(row.is_display),
       about: row.about ? String(row.about) : "",
+      author_name: (row as any).author_name ? String((row as any).author_name) : null,
+      author_bio: (row as any).author_bio ? String((row as any).author_bio) : null,
     }),
   ) satisfies BookProduct[];
 }
 
 export async function loadReviews(admin: SupabaseClient) {
-  const { data, error } = await admin
+  let { data, error } = await admin
     .from("reviews")
-    .select("id, author_name, rating, body, created_at, status, rejection_reason")
+    .select(reviewSelect)
     .order("created_at", { ascending: false });
-  if (error || !data) return [];
-  return data.map((row) =>
+
+  let rows: Array<Record<string, unknown>> | null = data as Array<Record<string, unknown>> | null;
+
+  if (error && error.message?.includes("column")) {
+    const fallback = await admin
+      .from("reviews")
+      .select(reviewLegacySelect)
+      .order("created_at", { ascending: false });
+    rows = fallback.data as Array<Record<string, unknown>> | null;
+    error = fallback.error;
+  }
+
+  if (error || !rows) return [];
+  return rows.map((row) =>
     mapReview({
       id: String(row.id),
       author_name: String(row.author_name),
@@ -244,6 +270,9 @@ export async function loadReviews(admin: SupabaseClient) {
       created_at: String(row.created_at),
       status: String(row.status),
       rejection_reason: row.rejection_reason ? String(row.rejection_reason) : null,
+      product_id: row.product_id ? String(row.product_id) : null,
+      book_slug: row.book_slug ? String(row.book_slug) : null,
+      book_title: row.book_title ? String(row.book_title) : null,
     }),
   );
 }

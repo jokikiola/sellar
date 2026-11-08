@@ -40,18 +40,18 @@ export function UsersManager({ firstPage }: { firstPage: ListPage<AdminUser> & {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-[28px] font-semibold tracking-[-0.03em]">Users</h1>
-        <p className="mt-1 text-[14px] text-[#3d4650]">{summary}</p>
+        <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] text-[color:var(--shop-ink)]">Users</h1>
+        <p className="mt-1 text-[14px] text-[color:var(--shop-muted)]">{summary}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <input
-          className="h-10 min-w-[220px] flex-1 rounded-lg border border-[#e4e8eb] bg-white px-3 text-[14px]"
+          className="h-10 min-w-[220px] flex-1 rounded-[10px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-3 text-[14px] text-[color:var(--shop-ink)] placeholder:text-[color:var(--shop-muted)]"
           value={search}
           placeholder="Search name or email"
           onChange={(event) => setSearch(event.target.value)}
         />
         <Select value={purchased || "all"} onValueChange={(value) => setPurchased(value === "yes" || value === "no" ? value : "")}>
-          <SelectTrigger className="h-10 w-[180px] rounded-lg border-[#e4e8eb] bg-white px-3 text-[14px]">
+          <SelectTrigger className="h-10 w-[180px] rounded-[10px] border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-3 text-[14px] text-[color:var(--shop-ink)]">
             <SelectValue>{(value) => (value === "yes" ? "Purchased" : value === "no" ? "Not purchased" : "All users")}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -61,10 +61,10 @@ export function UsersManager({ firstPage }: { firstPage: ListPage<AdminUser> & {
           </SelectContent>
         </Select>
       </div>
-      <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-[#14181b]/10">
+      <div className="overflow-x-auto rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)]">
         <table className="w-full min-w-[720px] border-collapse text-left text-[14px]">
           <thead>
-            <tr className="border-b border-[#f2f3f8] text-[12px] tracking-[0.04em] text-[#3d4650] uppercase">
+            <tr className="border-b border-[color:var(--shop-line)] text-[12px] tracking-[0.04em] text-[color:var(--shop-muted)] uppercase">
               {["Name", "Email", "Joined", "Purchased", "Books"].map((column) => (
                 <th key={column} className="px-4 py-3 font-medium">{column}</th>
               ))}
@@ -73,16 +73,16 @@ export function UsersManager({ firstPage }: { firstPage: ListPage<AdminUser> & {
           <tbody>
             {users.length === 0 ? (
               <tr>
-                <td className="px-4 py-10 text-center text-[#3d4650]" colSpan={5}>No users match these filters.</td>
+                <td className="px-4 py-10 text-center text-[color:var(--shop-muted)]" colSpan={5}>No users match these filters.</td>
               </tr>
             ) : (
               users.map((user) => (
-                <tr key={user.id} className="border-b border-[#f2f3f8] last:border-0">
-                  <td className="px-4 py-3 font-medium">{user.name}</td>
-                  <td className="px-4 py-3">{user.email}</td>
-                  <td className="px-4 py-3">{formatDay(user.joinedAt)}</td>
-                  <td className="px-4 py-3">{user.purchased ? "Yes" : "No"}</td>
-                  <td className="px-4 py-3">{user.books.join(", ") || "—"}</td>
+                <tr key={user.id} className="border-b border-[color:var(--shop-line)] last:border-0">
+                  <td className="px-4 py-3 font-medium text-[color:var(--shop-ink)]">{user.name}</td>
+                  <td className="px-4 py-3 text-[color:var(--shop-ink-soft)]">{user.email}</td>
+                  <td className="px-4 py-3 text-[color:var(--shop-ink-soft)]">{formatDay(user.joinedAt)}</td>
+                  <td className="px-4 py-3 text-[color:var(--shop-ink-soft)]">{user.purchased ? "Yes" : "No"}</td>
+                  <td className="px-4 py-3 text-[color:var(--shop-ink-soft)]">{user.books.join(", ") || "—"}</td>
                 </tr>
               ))
             )}
@@ -90,7 +90,7 @@ export function UsersManager({ firstPage }: { firstPage: ListPage<AdminUser> & {
         </table>
       </div>
       <InfiniteSentinel enabled={Boolean(usersQuery.hasNextPage) && !usersQuery.isFetchingNextPage} onVisible={() => void usersQuery.fetchNextPage()} />
-      {usersQuery.isFetchingNextPage ? <p className="text-center text-[13px] text-[#3d4650]">Loading more users…</p> : null}
+      {usersQuery.isFetchingNextPage ? <p className="text-center text-[13px] text-[color:var(--shop-muted)]">Loading more users…</p> : null}
     </div>
   );
 }

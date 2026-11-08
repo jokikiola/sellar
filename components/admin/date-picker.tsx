@@ -35,7 +35,7 @@ export function AdminDatePicker({
             disabled={disabled}
             data-empty={!date}
             className={cn(
-              "h-10 justify-between rounded-lg border-[#e4e8eb] bg-white px-3 text-left text-[14px] font-normal text-[#14181b] data-[empty=true]:text-muted-foreground",
+              "h-10 justify-between rounded-[10px] border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-3 text-left text-[14px] font-normal text-[color:var(--shop-ink)] data-[empty=true]:text-muted-foreground",
               className,
             )}
           />
@@ -83,7 +83,7 @@ export function AdminDateRangePicker({
             variant="outline"
             data-empty={!from}
             className={cn(
-              "h-10 justify-start gap-2 rounded-lg border-[#e4e8eb] bg-white px-2.5 text-left text-[14px] font-normal text-[#14181b] data-[empty=true]:text-muted-foreground",
+              "h-10 justify-start gap-2 rounded-[10px] border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-2.5 text-left text-[14px] font-normal text-[color:var(--shop-ink)] data-[empty=true]:text-muted-foreground",
               className,
             )}
           />

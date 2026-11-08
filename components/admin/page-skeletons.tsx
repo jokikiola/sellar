@@ -2,14 +2,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function TableSkeleton({ columns, rows = 4 }: { columns: number; rows?: number }) {
   return (
-    <div className="overflow-hidden rounded-xl bg-white ring-1 ring-[#14181b]/10">
-      <div className="flex gap-4 border-b border-[#f2f3f8] px-4 py-3">
+    <div className="overflow-hidden rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)]">
+      <div className="flex gap-4 border-b border-[color:var(--shop-line)] px-4 py-3">
         {Array.from({ length: columns }, (_, index) => (
           <Skeleton key={index} className="h-3 flex-1" />
         ))}
       </div>
       {Array.from({ length: rows }, (_, row) => (
-        <div key={row} className="flex gap-4 border-b border-[#f2f3f8] px-4 py-4 last:border-0">
+        <div key={row} className="flex gap-4 border-b border-[color:var(--shop-line)] px-4 py-4 last:border-0">
           {Array.from({ length: columns }, (_, index) => (
             <Skeleton key={index} className="h-4 flex-1" />
           ))}
@@ -79,10 +79,10 @@ export function AdminDashboardSkeleton() {
 
 export function AdminShellSkeleton() {
   return (
-    <div className="min-h-screen bg-[#e8edf5]">
+    <div className="min-h-screen bg-[color:var(--shop-bg-deep)]">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 py-4 desk:flex-row desk:px-6 desk:py-6">
-        <aside className="desk:w-[252px] desk:shrink-0">
-          <div className="rounded-[20px] bg-white p-3">
+        <aside className="desk:w-[260px] desk:shrink-0">
+          <div className="rounded-[24px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] p-3.5">
             <div className="flex items-center gap-3 px-2 py-2">
               <Skeleton className="size-10 rounded-[12px]" />
               <div>

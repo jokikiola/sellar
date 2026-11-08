@@ -8,16 +8,20 @@ export function RecordTable({
   empty: string;
 }) {
   if (rows.length === 0) {
-    return <p className="rounded-xl bg-white px-4 py-10 text-center text-[14px] text-[#626262] ring-1 ring-[#14181b]/10">{empty}</p>;
+    return (
+      <p className="rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-4 py-10 text-center text-[14px] text-[color:var(--shop-muted)]">
+        {empty}
+      </p>
+    );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-[#14181b]/10">
+    <div className="overflow-x-auto rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)]">
       <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
         <thead>
-          <tr className="border-b border-[#f2f3f8] text-[12px] tracking-[0.04em] text-[#626262] uppercase">
+          <tr className="border-b border-[color:var(--shop-line)] text-[11.5px] tracking-[0.08em] text-[color:var(--shop-muted)] uppercase">
             {columns.map((column) => (
-              <th key={column} className="px-4 py-3 font-medium">
+              <th key={column} className="px-4 py-3.5 font-semibold">
                 {column}
               </th>
             ))}
@@ -25,9 +29,9 @@ export function RecordTable({
         </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={index} className="border-b border-[#f2f3f8] last:border-0">
+            <tr key={index} className="border-b border-[color:var(--shop-line)] last:border-0">
               {row.map((cell, cellIndex) => (
-                <td key={cellIndex} className="max-w-[320px] px-4 py-3 align-top text-[#242428]">
+                <td key={cellIndex} className="max-w-[320px] px-4 py-3.5 align-top text-[color:var(--shop-ink)]">
                   {cell}
                 </td>
               ))}

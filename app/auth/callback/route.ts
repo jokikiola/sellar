@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { safeNextPath } from "@/lib/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+function redirectPath(path: string) {
+  return new NextResponse(null, {
+    status: 307,
+    headers: { Location: path },
+  });
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
@@ -11,11 +18,9 @@ export async function GET(request: Request) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
-      return NextResponse.redirect(
-        new URL(`/sign-in?error=${encodeURIComponent(error.message)}`, url.origin),
-      );
+      return redirectPath(`/sign-in?error=${encodeURIComponent(error.message)}`);
     }
   }
 
-  return NextResponse.redirect(new URL(next, url.origin));
+  return redirectPath(next);
 }

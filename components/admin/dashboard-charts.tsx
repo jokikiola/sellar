@@ -113,5 +113,5 @@ function ChartHeading({ title, description, growth }: { title: string; descripti
 }
 
 function EmptyChart({ label }: { label: string }) {
-  return <p className="flex h-[260px] items-center justify-center text-[14px] text-[#626262]">{label}</p>;
+  return <p className="flex h-[260px] items-center justify-center text-[14px] text-[color:var(--shop-muted)]">{label}</p>;
 }

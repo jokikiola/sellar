@@ -13,6 +13,6 @@ export async function adminWrite(url: string, method: "POST" | "PATCH" | "DELETE
 }
 
 export const fieldClass =
-  "h-10 w-full rounded-lg border border-[#e4e8eb] bg-white px-3 text-[14px] text-[#14181b] outline-none";
+  "h-10 w-full rounded-[10px] border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] px-3 text-[14px] text-[color:var(--shop-ink)] outline-none placeholder:text-[color:var(--shop-muted)] focus:border-[color:var(--shop-accent)]";
 
-export const labelClass = "flex flex-col gap-1 text-[13px] font-medium text-[#373535]";
+export const labelClass = "flex flex-col gap-1 text-[13px] font-medium text-[color:var(--shop-ink-soft)]";

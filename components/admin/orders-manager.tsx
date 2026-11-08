@@ -108,18 +108,18 @@ export function OrdersManager({ firstPage }: { firstPage: ListPage<CustomerOrder
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-[28px] font-semibold tracking-[-0.03em]">Orders</h1>
-        <p className="mt-1 text-[14px] text-[#3d4650]">{total} {total === 1 ? "order matches" : "orders match"} these filters.</p>
+        <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] text-[color:var(--shop-ink)]">Orders</h1>
+        <p className="mt-1 text-[14px] text-[color:var(--shop-muted)]">{total} {total === 1 ? "order matches" : "orders match"} these filters.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <input
-          className="h-10 min-w-[220px] flex-1 rounded-lg border border-[#e4e8eb] bg-white px-3 text-[14px]"
+          className="h-10 min-w-[220px] flex-1 rounded-[10px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-3 text-[14px] text-[color:var(--shop-ink)] placeholder:text-[color:var(--shop-muted)]"
           value={search}
           placeholder="Search name, email, or book"
           onChange={(event) => setSearch(event.target.value)}
         />
         <Select value={status || "all"} onValueChange={(value) => setStatus(isStatus(value) ? value : "")}>
-          <SelectTrigger className="h-10 w-[160px] rounded-lg border-[#e4e8eb] bg-white px-3 text-[14px]">
+          <SelectTrigger className="h-10 w-[160px] rounded-[10px] border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-3 text-[14px] text-[color:var(--shop-ink)]">
             <SelectValue>{(value) => (isStatus(value) ? statusText(value) : "All statuses")}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -130,7 +130,7 @@ export function OrdersManager({ firstPage }: { firstPage: ListPage<CustomerOrder
           </SelectContent>
         </Select>
         <Select value={kind || "all"} onValueChange={(value) => setKind(value === "hard_copy" || value === "e_copy" ? value : "")}>
-          <SelectTrigger className="h-10 w-[150px] rounded-lg border-[#e4e8eb] bg-white px-3 text-[14px]">
+          <SelectTrigger className="h-10 w-[150px] rounded-[10px] border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-3 text-[14px] text-[color:var(--shop-ink)]">
             <SelectValue>{(value) => (value === "e_copy" ? "E-copy" : value === "hard_copy" ? "Hard copy" : "All formats")}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -156,10 +156,10 @@ export function OrdersManager({ firstPage }: { firstPage: ListPage<CustomerOrder
           </Button>
         )}
       </div>
-      <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-[#14181b]/10">
+      <div className="overflow-x-auto rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)]">
         <table className="w-full min-w-[980px] border-collapse text-left text-[14px]">
           <thead>
-            <tr className="border-b border-[#f2f3f8] text-[12px] tracking-[0.04em] text-[#626262] uppercase">
+            <tr className="border-b border-[color:var(--shop-line)] text-[12px] tracking-[0.04em] text-[color:var(--shop-muted)] uppercase">
               {["Date", "Name", "Email", "Book", "Format", "Qty", "Status", "Channel", "Destination", "Amount"].map((column) => (
                 <th key={column} className="px-4 py-3 font-medium">{column}</th>
               ))}
@@ -168,7 +168,7 @@ export function OrdersManager({ firstPage }: { firstPage: ListPage<CustomerOrder
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td className="px-4 py-10 text-center text-[#626262]" colSpan={10}>No orders match these filters.</td>
+                <td className="px-4 py-10 text-center text-[color:var(--shop-muted)]" colSpan={10}>No orders match these filters.</td>
               </tr>
             ) : (
               orders.map((order) => (
@@ -177,7 +177,7 @@ export function OrdersManager({ firstPage }: { firstPage: ListPage<CustomerOrder
                   role="button"
                   tabIndex={0}
                   aria-label={`${order.productName} for ${order.customerName}`}
-                  className="cursor-pointer border-b border-[#f2f3f8] last:border-0 hover:bg-[#f6f7fb]"
+                  className="cursor-pointer border-b border-[color:var(--shop-line)] last:border-0 hover:bg-[color:var(--shop-surface-muted)]"
                   onClick={() => {
                     setError("");
                     setSelectedId(order.id);
@@ -206,7 +206,7 @@ export function OrdersManager({ firstPage }: { firstPage: ListPage<CustomerOrder
         </table>
       </div>
       <InfiniteSentinel enabled={Boolean(ordersQuery.hasNextPage) && !ordersQuery.isFetchingNextPage} onVisible={() => void ordersQuery.fetchNextPage()} />
-      {ordersQuery.isFetchingNextPage ? <p className="text-center text-[13px] text-[#3d4650]">Loading more orders…</p> : null}
+      {ordersQuery.isFetchingNextPage ? <p className="text-center text-[13px] text-[color:var(--shop-muted)]">Loading more orders…</p> : null}
 
       <Dialog
         open={selected !== null}
@@ -252,18 +252,18 @@ function OrderDialog({
   const destination = [order.town, order.state, order.country].filter(Boolean).join(", ") || "—";
 
   return (
-    <DialogContent className="max-h-[min(720px,calc(100dvh-2rem))] overflow-y-auto bg-white p-6 text-[#14181b] sm:max-w-[480px]">
+    <DialogContent className="max-h-[min(720px,calc(100dvh-2rem))] overflow-y-auto border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] p-6 text-[color:var(--shop-ink)] sm:max-w-[480px]">
       <DialogHeader className="gap-1.5 pr-8">
-        <DialogTitle className="text-[22px] font-semibold tracking-[-0.03em] text-[#14181b]">
+        <DialogTitle className="font-display text-[22px] font-medium tracking-[-0.02em] text-[color:var(--shop-ink)]">
           {order.productName}
         </DialogTitle>
-        <DialogDescription className="text-[14px] leading-5 text-[#3d4650]">
-          <span className="font-medium text-[#14181b]">{order.customerName}</span>
+        <DialogDescription className="text-[14px] leading-5 text-[color:var(--shop-muted)]">
+          <span className="font-medium text-[color:var(--shop-ink)]">{order.customerName}</span>
           <span> · {order.customerEmail}</span>
         </DialogDescription>
       </DialogHeader>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-xl bg-[#f4f6f8] px-4 py-4">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-[16px] border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] px-4 py-4">
         <Detail label="Status" value={<StatusBadge status={order.status} />} />
         <Detail label="Format" value={kindLabel(order.kind)} />
         <Detail label="Quantity" value={String(order.quantity)} />
@@ -273,8 +273,8 @@ function OrderDialog({
       </dl>
 
       {order.kind === "hard_copy" ? (
-        <div className="flex flex-col gap-4 border-t border-[#e4e8eb] pt-4">
-          <p className="text-[16px] font-semibold tracking-[-0.02em] text-[#14181b]">Tracking</p>
+        <div className="flex flex-col gap-4 border-t border-[color:var(--shop-line)] pt-4">
+          <p className="font-display text-[17px] font-medium text-[color:var(--shop-ink)]">Tracking</p>
           <ol className="flex flex-col">
             <TrackStep title="Order placed" done={statusRank[order.status] > 0 || Boolean(order.paidAt)} date={showDay(order.paidAt ?? order.createdAt)} />
             <TrackStep title="Order confirmed" done={Boolean(order.confirmedAt)} date={showDay(order.confirmedAt)} />
@@ -285,7 +285,7 @@ function OrderDialog({
             ) : null}
           </ol>
           {canDate ? (
-            <div className="flex flex-col gap-1.5 text-[13px] font-semibold tracking-[0.04em] text-[#3d4650] uppercase">
+            <div className="flex flex-col gap-1.5 text-[12px] font-semibold tracking-[0.06em] text-[color:var(--shop-muted)] uppercase">
               Estimated delivery
               <AdminDatePicker value={order.estimatedDelivery} disabled={pending} className="w-full" onChange={onDelivery} />
             </div>
@@ -309,12 +309,12 @@ function OrderDialog({
           ) : null}
         </div>
       ) : (
-        <p className="border-t border-[#e4e8eb] pt-4 text-[14px] leading-5 text-[#3d4650]">
+        <p className="border-t border-[color:var(--shop-line)] pt-4 text-[14px] leading-5 text-[color:var(--shop-muted)]">
           An e-copy is ready to download as soon as payment is confirmed.
         </p>
       )}
 
-      {error ? <p className="text-[14px] font-medium text-[#c4004c]">{error}</p> : null}
+      {error ? <p className="text-[14px] font-medium text-red-500">{error}</p> : null}
     </DialogContent>
   );
 }
@@ -353,19 +353,19 @@ function StatusBadge({ status }: { status: OrderStatus }) {
 function Detail({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <dt className="text-[12px] font-semibold tracking-[0.04em] text-[#3d4650] uppercase">{label}</dt>
-      <dd className="mt-1 text-[15px] leading-5 font-semibold text-[#14181b]">{value}</dd>
+      <dt className="text-[12px] font-semibold tracking-[0.04em] text-[color:var(--shop-muted)] uppercase">{label}</dt>
+      <dd className="mt-1 text-[15px] leading-5 font-semibold text-[color:var(--shop-ink)]">{value}</dd>
     </div>
   );
 }
 
 function TrackStep({ title, done, date }: { title: string; done: boolean; date: string }) {
   return (
-    <li className="flex items-baseline justify-between gap-4 border-b border-[#eef1f3] py-2.5 last:border-0">
-      <span className={done ? "text-[15px] font-semibold text-[#14181b]" : "text-[15px] font-medium text-[#3d4650]"}>
+    <li className="flex items-baseline justify-between gap-4 border-b border-[color:var(--shop-line)] py-2.5 last:border-0">
+      <span className={done ? "text-[15px] font-semibold text-[color:var(--shop-ink)]" : "text-[15px] font-medium text-[color:var(--shop-muted)]"}>
         {title}
       </span>
-      <span className={done ? "text-[13px] font-medium text-[#14181b]" : "text-[13px] font-medium text-[#5c6770]"}>
+      <span className={done ? "text-[13px] font-medium text-[color:var(--shop-ink)]" : "text-[13px] font-medium text-[color:var(--shop-muted)]"}>
         {done ? date : "—"}
       </span>
     </li>

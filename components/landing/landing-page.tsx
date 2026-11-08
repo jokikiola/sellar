@@ -7,8 +7,8 @@ import { Faq } from "@/components/landing/faq";
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
 import { LandingSkeleton } from "@/components/landing/section-skeletons";
-import { Reviews } from "@/components/landing/reviews";
-import { catalogCovers, displayAbout } from "@/lib/products";
+import { BookColorSync } from "@/components/theme/book-color-sync";
+import { catalogCovers, displayAbout, groupCatalogBooks } from "@/lib/products";
 import { listBookProducts } from "@/lib/products.server";
 
 type LandingPageProps = {
@@ -18,16 +18,39 @@ type LandingPageProps = {
 async function LiveLanding({ signedIn }: { signedIn: boolean }) {
   await connection();
   const products = await listBookProducts();
+  const books = groupCatalogBooks(products);
+  const featuredBook = books.find((book) => book.isDisplay) ?? books[0] ?? null;
   const covers = catalogCovers(products);
-  const display = products.find((product) => product.isDisplay) ?? null;
+
+  const frontCover = featuredBook?.frontCoverUrl || covers.front;
+  const backCover = featuredBook?.backCoverUrl || covers.back;
+  const designCover = featuredBook?.designCoverUrl || featuredBook?.frontCoverUrl || covers.design;
+
+  const aboutParagraphs = featuredBook?.about?.trim()
+    ? featuredBook.about
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : displayAbout(products.find((product) => product.isDisplay) ?? null);
+
   return (
     <>
-      <Hero signedIn={signedIn} frontCover={covers.front} backCover={covers.back} />
+      <BookColorSync coverUrl={frontCover || designCover} />
+      <Hero
+        signedIn={signedIn}
+        frontCover={frontCover}
+        backCover={backCover}
+        featuredBook={featuredBook}
+        totalTitles={books.length}
+      />
       <BookFormats signedIn={signedIn} />
-      <Reviews />
-      <AboutAuthor />
+      <AboutBook
+        designCover={designCover}
+        paragraphs={aboutParagraphs}
+        featuredBook={featuredBook}
+      />
+      <AboutAuthor featuredBook={featuredBook} books={books} />
       <Faq />
-      <AboutBook designCover={covers.design} paragraphs={displayAbout(display)} />
       <Footer />
     </>
   );
@@ -35,7 +58,7 @@ async function LiveLanding({ signedIn }: { signedIn: boolean }) {
 
 export function LandingPage({ signedIn = false }: LandingPageProps) {
   return (
-    <div className="relative mx-auto w-full max-w-[1440px] bg-[#fdfdfd]">
+    <div className="relative w-full bg-[color:var(--shop-bg)] text-[color:var(--shop-ink)]">
       <Suspense fallback={<LandingSkeleton />}>
         <LiveLanding signedIn={signedIn} />
       </Suspense>
