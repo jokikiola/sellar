@@ -56,6 +56,71 @@ async function availableSlug(admin: SupabaseClient, desired: string, excludeIds:
   return `${desired}-${Date.now()}`;
 }
 
+const optionalProductColumns = new Set([
+  "family_slug",
+  "author_name",
+  "author_bio",
+  "author_photo_path",
+  "front_cover_path",
+  "back_cover_path",
+  "design_cover_path",
+  "file_path",
+  "is_display",
+  "about",
+]);
+
+function missingColumnName(message: string | undefined) {
+  if (!message) return null;
+  const schemaCache = message.match(/Could not find the '([a-z_][a-z0-9_]*)' column/i);
+  const absent = message.match(/column (?:[a-z0-9_]+\.)?([a-z_][a-z0-9_]*) does not exist/i);
+  const column = schemaCache?.[1] ?? absent?.[1] ?? null;
+  if (!column || !optionalProductColumns.has(column)) return null;
+  return column;
+}
+
+function withoutColumn(select: string, column: string) {
+  return select
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name) => name && name !== column)
+    .join(", ");
+}
+
+// Author columns are newer than family_slug. Drop only the missing column so a
+// required family_slug is still written when author_name or author_bio is absent.
+async function writeProductRow(
+  admin: SupabaseClient,
+  payload: Record<string, unknown>,
+  existingId?: string,
+): Promise<{ data: Record<string, unknown> } | { error: true }> {
+  let body: Record<string, unknown> = { ...payload };
+  let select = productSelect;
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const query = existingId
+      ? admin.from("products").update(body).eq("id", existingId)
+      : admin.from("products").insert(body);
+    const result = await query.select(select).maybeSingle();
+    if (!result.error && result.data) return { data: result.data as unknown as Record<string, unknown> };
+
+    const missing = missingColumnName(result.error?.message);
+    if (!missing) return { error: true };
+
+    const nextSelect = withoutColumn(select, missing);
+    const inBody = Object.prototype.hasOwnProperty.call(body, missing);
+    if (nextSelect === select && !inBody) return { error: true };
+
+    select = nextSelect;
+    if (inBody) {
+      const nextBody = { ...body };
+      delete nextBody[missing];
+      body = nextBody;
+    }
+  }
+
+  return { error: true };
+}
+
 export function parseFormatList(body: Record<string, unknown>): FormatInput[] | { error: string } {
   if (Array.isArray(body.formats)) {
     const formats = body.formats as FormatInput[];
@@ -150,45 +215,19 @@ export async function upsertBookFamily(
     });
     if ("error" in parsed) return { error: parsed.error ?? "The book could not be saved.", status: 400 };
 
-    if (existing) {
-      let updateResult = await admin
-        .from("products")
-        .update(parsed.product)
-        .eq("id", String(existing.id))
-        .select(productSelect)
-        .single();
-      if (updateResult.error && updateResult.error.message?.includes("column")) {
-        const { family_slug, author_name, author_bio, author_photo_path, ...legacyPayload } =
-          parsed.product as Record<string, unknown> & { family_slug?: string };
-        updateResult = await admin
-          .from("products")
-          .update(legacyPayload)
-          .eq("id", String(existing.id))
-          .select(productLegacySelect)
-          .single();
-      }
-      if (updateResult.error || !updateResult.data) {
-        return { error: "The book could not be updated.", status: 500 };
-      }
-      saved.push(mapped(updateResult.data as Record<string, unknown>));
-      keepIds.push(String(existing.id));
-    } else {
-      let insertResult = await admin.from("products").insert(parsed.product).select(productSelect).single();
-      if (insertResult.error && insertResult.error.message?.includes("column")) {
-        const { family_slug, author_name, author_bio, author_photo_path, ...legacyPayload } =
-          parsed.product as Record<string, unknown> & { family_slug?: string };
-        insertResult = await admin
-          .from("products")
-          .insert(legacyPayload)
-          .select(productLegacySelect)
-          .single();
-      }
-      if (insertResult.error || !insertResult.data) {
-        return { error: "The book could not be created.", status: 500 };
-      }
-      saved.push(mapped(insertResult.data as Record<string, unknown>));
-      keepIds.push(String(insertResult.data.id));
+    const written = await writeProductRow(
+      admin,
+      parsed.product as Record<string, unknown>,
+      existing ? String(existing.id) : undefined,
+    );
+    if ("error" in written) {
+      return {
+        error: existing ? "The book could not be updated." : "The book could not be created.",
+        status: 500,
+      };
     }
+    saved.push(mapped(written.data));
+    keepIds.push(String(written.data.id));
   }
 
   const leftover = [...existingByKind.values()].filter((row) => !keepIds.includes(String(row.id)));
@@ -211,22 +250,38 @@ export async function upsertBookFamily(
     (row) => row.front_cover_path || row.back_cover_path || row.design_cover_path || row.author_photo_path,
   );
   if (coverSource && keepIds.length > 1) {
-    await admin
-      .from("products")
-      .update({
-        front_cover_path: coverSource.front_cover_path ?? null,
-        back_cover_path: coverSource.back_cover_path ?? null,
-        design_cover_path: coverSource.design_cover_path ?? null,
-        author_photo_path: coverSource.author_photo_path ?? null,
-      })
-      .eq("family_slug", familySlug);
+    let coverUpdate: Record<string, unknown> = {
+      front_cover_path: coverSource.front_cover_path ?? null,
+      back_cover_path: coverSource.back_cover_path ?? null,
+      design_cover_path: coverSource.design_cover_path ?? null,
+      author_photo_path: coverSource.author_photo_path ?? null,
+    };
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const result = await admin.from("products").update(coverUpdate).eq("family_slug", familySlug);
+      if (!result.error) break;
+      const missing = missingColumnName(result.error.message);
+      if (!missing || !Object.prototype.hasOwnProperty.call(coverUpdate, missing)) break;
+      const next = { ...coverUpdate };
+      delete next[missing];
+      coverUpdate = next;
+    }
   }
 
   return { products: saved };
 }
 
 export async function deleteBookFamily(admin: SupabaseClient, familySlug: string) {
-  const { data, error } = await admin.from("products").select("id, front_cover_path, back_cover_path, design_cover_path, author_photo_path, file_path").eq("family_slug", familySlug);
+  const fullSelect = "id, front_cover_path, back_cover_path, design_cover_path, author_photo_path, file_path";
+  const full = await admin.from("products").select(fullSelect).eq("family_slug", familySlug);
+  const lookup =
+    full.error && missingColumnName(full.error.message)
+      ? await admin
+          .from("products")
+          .select("id, front_cover_path, back_cover_path, design_cover_path, file_path")
+          .eq("family_slug", familySlug)
+      : full;
+  const data = (lookup.data ?? null) as Array<Record<string, unknown>> | null;
+  const error = lookup.error;
   if (error || !data?.length) return { error: "Book not found.", status: 404 };
 
   for (const row of data) {
