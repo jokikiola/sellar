@@ -1,6 +1,8 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { paidAmountMatchesOrder } from "@/lib/paystack-verify";
 import { createAdminClient } from "@/lib/supabase/admin";
+
+export { isValidPaystackSignature } from "@/lib/paystack-verify";
 
 type VerifyResult =
   | { ok: true; orderId: string; kind: string | null; slug: string | null }
@@ -48,7 +50,7 @@ export async function confirmPaystackReference(reference: string): Promise<Verif
     return { ok: false, message: "No order matches this payment." };
   }
 
-  if (payload.data.amount !== order.amount_kobo) {
+  if (!paidAmountMatchesOrder(payload.data.amount, order.amount_kobo)) {
     return { ok: false, message: "The paid amount does not match this order." };
   }
 
@@ -87,15 +89,4 @@ export async function confirmPaystackReference(reference: string): Promise<Verif
   }
 
   return { ok: true, orderId: order.id, kind, slug };
-}
-
-export function isValidPaystackSignature(rawBody: string, signature: string) {
-  const secret = process.env.PAYSTACK_SECRET_KEY;
-  if (!secret || !signature) return false;
-
-  const digest = createHmac("sha512", secret).update(rawBody).digest("hex");
-  const left = Buffer.from(signature);
-  const right = Buffer.from(digest);
-  if (left.length !== right.length) return false;
-  return timingSafeEqual(left, right);
 }

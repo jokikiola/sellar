@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sacred But Fully Known
 
-## Getting Started
+Sellar is the storefront for Funke Allen’s book *Sacred But Fully Known*. Readers can browse the landing page, create an account, buy a hard copy or e-copy with Paystack, track orders, download a paid e-book, leave a review, and send an enquiry. An admin area covers books, orders, users, reviews, FAQs, legal pages, and enquiries.
 
-First, run the development server:
+Live site: [https://sellar-orcin.vercel.app](https://sellar-orcin.vercel.app)
+
+![Sacred But Fully Known homepage](docs/screenshot-home.png)
+
+## Features
+
+- Landing page with book formats, reviews, author notes, FAQs, and contact
+- Email sign-up, sign-in, Google sign-in, and password reset
+- Hard-copy checkout with delivery address, and e-copy checkout with download after payment
+- Paystack payments (card, bank transfer, USSD, QR) with webhook signature checks and amount matching
+- Order history and delivery status for signed-in customers
+- Private e-book download from Supabase Storage after a successful payment
+- Admin dashboard for catalog, orders, users, reviews, FAQs, legal copy, and enquiries
+- In-memory rate limits on sign-in, sign-up, password reset, orders, reviews, and enquiries
+
+## Setup
+
+1. Install dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Copy the example environment file and fill in your keys:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Required values:
 
-## Learn More
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the Supabase project
+- `SUPABASE_SERVICE_ROLE_KEY` for server-side order, payment, and download work
+- `PAYSTACK_SECRET_KEY` for checkout and webhook verification
+- `NEXT_PUBLIC_SITE_URL` for local redirects (`http://localhost:3001` in the example)
+- `PAYSTACK_CALLBACK_ORIGIN` as an HTTPS origin Paystack can redirect to (an ngrok URL while developing)
 
-To learn more about Next.js, take a look at the following resources:
+3. Apply the SQL files in `supabase/migrations/` to the Supabase project, in filename order.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. In Supabase Auth, enable email and Google sign-in, and add your site URL plus `/auth/callback` as a redirect URL.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. Promote an admin after that user has signed up:
 
-## Deploy on Vercel
+```sql
+update public.profiles
+set role = 'admin'
+where email = 'you@example.com';
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+6. Upload each e-copy PDF to the private `ebooks` bucket, or send it to `POST /api/products/<id>/file` as multipart field `file`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+7. Point the Paystack webhook at `https://YOUR_DOMAIN/api/paystack/webhook`.
+
+8. Start the app:
+
+```bash
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). If you set `NEXT_PUBLIC_SITE_URL` to port 3001, run `pnpm dev --port 3001`.
+
+## Tests
+
+```bash
+pnpm test
+```
+
+The suite covers Paystack webhook signatures, paid-amount mismatches, and the in-memory rate limiter.
+
+## Rate limiting
+
+`lib/rate-limit.ts` keeps attempt counts in a process-local `Map`. That is fine for one server, but the counts reset on restart and are not shared if the app runs on more than one instance. At scale, move the store to Redis or to the database so every instance sees the same limits.
