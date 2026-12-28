@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { takeRateLimitSlot } from "@/lib/rate-limit-store";
 
 const hits = new Map<string, number[]>();
 
@@ -13,10 +14,5 @@ async function clientIp() {
 
 export async function allowRequest(scope: string, max: number, windowMs: number) {
   const key = `${scope}:${await clientIp()}`;
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((stamp) => now - stamp < windowMs);
-  if (recent.length >= max) return false;
-  recent.push(now);
-  hits.set(key, recent);
-  return true;
+  return takeRateLimitSlot(hits, key, max, windowMs);
 }
