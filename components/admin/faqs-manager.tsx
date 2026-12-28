@@ -67,15 +67,15 @@ export function FaqsManager({ faqs: initialFaqs }: { faqs: BookFaq[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[28px] font-semibold tracking-[-0.03em]">FAQs</h1>
+        <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] text-[color:var(--shop-ink)]">FAQs</h1>
         <Button type="button" onClick={() => { setError(""); setDraft({ ...emptyDraft, position: String(faqs.length) }); }}>
           Add FAQ
         </Button>
       </div>
-      {error ? <p className="text-[14px] text-[#ff0c6d]">{error}</p> : null}
+      {error ? <p className="text-[14px] text-red-500">{error}</p> : null}
       {draft ? (
         <form
-          className="grid gap-3 rounded-xl bg-white p-4 ring-1 ring-[#14181b]/10"
+          className="grid gap-3 rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] p-5"
           onSubmit={(event) => {
             event.preventDefault();
             saveMutation.mutate();
@@ -99,10 +99,10 @@ export function FaqsManager({ faqs: initialFaqs }: { faqs: BookFaq[] }) {
           </div>
         </form>
       ) : null}
-      <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-[#14181b]/10">
+      <div className="overflow-x-auto rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)]">
         <table className="w-full min-w-[720px] border-collapse text-left text-[14px]">
           <thead>
-            <tr className="border-b border-[#f2f3f8] text-[12px] tracking-[0.04em] text-[#626262] uppercase">
+            <tr className="border-b border-[color:var(--shop-line)] text-[12px] tracking-[0.04em] text-[color:var(--shop-muted)] uppercase">
               {["Position", "Question", "Answer", ""].map((column) => (
                 <th key={column || "actions"} className="px-4 py-3 font-medium">{column}</th>
               ))}
@@ -111,14 +111,14 @@ export function FaqsManager({ faqs: initialFaqs }: { faqs: BookFaq[] }) {
           <tbody>
             {faqs.length === 0 ? (
               <tr>
-                <td className="px-4 py-10 text-center text-[#626262]" colSpan={4}>No FAQs yet.</td>
+                <td className="px-4 py-10 text-center text-[color:var(--shop-muted)]" colSpan={4}>No FAQs yet.</td>
               </tr>
             ) : (
               faqs.map((faq) => (
-                <tr key={faq.id ?? faq.question} className="border-b border-[#f2f3f8] last:border-0">
-                  <td className="px-4 py-3 align-top">{faq.position}</td>
-                  <td className="px-4 py-3 align-top">{faq.question}</td>
-                  <td className="max-w-[420px] px-4 py-3 align-top">{faq.answer}</td>
+                <tr key={faq.id ?? faq.question} className="border-b border-[color:var(--shop-line)] last:border-0">
+                  <td className="px-4 py-3 align-top text-[color:var(--shop-ink-soft)]">{faq.position}</td>
+                  <td className="px-4 py-3 align-top font-medium text-[color:var(--shop-ink)]">{faq.question}</td>
+                  <td className="max-w-[420px] px-4 py-3 align-top text-[color:var(--shop-ink-soft)]">{faq.answer}</td>
                   <td className="px-4 py-3 align-top">
                     <div className="flex justify-end gap-2">
                       <Button

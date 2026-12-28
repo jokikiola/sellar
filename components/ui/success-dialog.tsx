@@ -26,26 +26,26 @@ export function SuccessDialog({
     >
       <DialogContent
         showCloseButton={false}
-        overlayClassName="z-[80] bg-[#e4e7f5]/55 supports-backdrop-filter:backdrop-blur-md!"
-        className="z-[80] gap-0 rounded-[16px] bg-white p-0 text-[#14181b] shadow-[0_8px_32px_rgba(20,24,27,0.08)] ring-0 sm:max-w-[480px]"
+        overlayClassName="z-[80] bg-black/55 supports-backdrop-filter:backdrop-blur-md!"
+        className="z-[80] gap-0 rounded-[24px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] p-0 text-[color:var(--shop-ink)] shadow-[0_24px_70px_rgba(0,0,0,0.28)] ring-0 sm:max-w-[480px]"
       >
-        <div className="px-5 pt-6 pb-6 sm:px-8 sm:pt-7 sm:pb-8">
-          <div className="mb-7 flex items-center justify-between">
-            <DialogTitle className="m-0 font-normal text-[20px] leading-[100%] text-[#A5A5A5]">
+        <div className="px-6 pt-6 pb-6 sm:px-8 sm:pt-7 sm:pb-8">
+          <div className="mb-6 flex items-center justify-between border-b border-[color:var(--shop-line)] pb-4">
+            <DialogTitle className="m-0 font-display text-[22px] leading-[1.1] text-[color:var(--shop-ink)]">
               {title}
             </DialogTitle>
             <DialogClose
               aria-label="Close"
-              className="flex size-5 cursor-pointer items-center justify-center border-0 bg-transparent p-0"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] text-[color:var(--shop-ink)]"
             >
-              <CrossIcon size={20} color="#14181b" />
+              <CrossIcon size={16} color="currentColor" />
             </DialogClose>
           </div>
           <div className="flex flex-col items-center">
-            <div className="flex size-[72px] items-center justify-center rounded-full bg-[#e8f8ee]">
-              <TickCircleIcon size={40} color="#16a34a" />
+            <div className="flex size-[72px] items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500">
+              <TickCircleIcon size={40} color="currentColor" />
             </div>
-            <p className="mt-4 text-center font-medium text-[16px] leading-[24px] text-[#14181b]">
+            <p className="mt-4 text-center font-medium text-[15.5px] leading-[1.6] text-[color:var(--shop-ink-soft)]">
               {message}
             </p>
           </div>

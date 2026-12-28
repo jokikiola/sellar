@@ -1,6 +1,6 @@
 # Sacred But Fully Known
 
-Sellar is the storefront for Funke Allen’s book *Sacred But Fully Known*. Readers can browse the landing page, create an account, buy a hard copy or e-copy with Paystack, track orders, download a paid e-book, leave a review, and send an enquiry. An admin area covers books, orders, users, reviews, FAQs, legal pages, and enquiries.
+Sellar is the storefront for Funke Allen’s book *Sacred But Fully Known*. Readers can browse the catalog, create an account, buy a hard copy or e-copy with Paystack, track orders, download a paid e-book, leave a review, and send an enquiry. An admin area covers books, orders, users, reviews, FAQs, legal pages, and enquiries.
 
 Live site: [https://sellar-orcin.vercel.app](https://sellar-orcin.vercel.app)
 
@@ -8,7 +8,8 @@ Live site: [https://sellar-orcin.vercel.app](https://sellar-orcin.vercel.app)
 
 ## Features
 
-- Landing page with book formats, reviews, author notes, FAQs, and contact
+- Landing page, catalog, and book details, with reviews, author notes, FAQs, and contact
+- Light, dark, and system theme
 - Email sign-up, sign-in, Google sign-in, and password reset
 - Hard-copy checkout with delivery address, and e-copy checkout with download after payment
 - Paystack payments (card, bank transfer, USSD, QR) with webhook signature checks and amount matching
@@ -22,7 +23,7 @@ Live site: [https://sellar-orcin.vercel.app](https://sellar-orcin.vercel.app)
 1. Install dependencies:
 
 ```bash
-pnpm install
+npm install
 ```
 
 2. Copy the example environment file and fill in your keys:
@@ -37,6 +38,7 @@ Required values:
 - `SUPABASE_SERVICE_ROLE_KEY` for server-side order, payment, and download work
 - `PAYSTACK_SECRET_KEY` for checkout and webhook verification
 - `NEXT_PUBLIC_SITE_URL` for local redirects (`http://localhost:3001` in the example)
+- `SITE_URL` as the public origin used by the server at runtime
 - `PAYSTACK_CALLBACK_ORIGIN` as an HTTPS origin Paystack can redirect to (an ngrok URL while developing)
 
 3. Apply the SQL files in `supabase/migrations/` to the Supabase project, in filename order.
@@ -58,15 +60,15 @@ where email = 'you@example.com';
 8. Start the app:
 
 ```bash
-pnpm dev
+npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). If you set `NEXT_PUBLIC_SITE_URL` to port 3001, run `pnpm dev --port 3001`.
+Open [http://localhost:3000](http://localhost:3000). If you set `NEXT_PUBLIC_SITE_URL` to port 3001, run `npm run dev -- --port 3001`.
 
 ## Tests
 
 ```bash
-pnpm test
+npm test
 ```
 
 The suite covers Paystack webhook signatures, paid-amount mismatches, and the in-memory rate limiter.

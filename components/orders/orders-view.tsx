@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowLeftIcon, TickCircleIcon } from "@/components/icons";
+import { Footer } from "@/components/landing/footer";
 import { HeaderNav } from "@/components/landing/header-nav";
 import { formatDay, formatNgn, formatPlaced } from "@/lib/money";
 import type { CustomerOrder, OrderStatus } from "@/lib/orders";
@@ -11,12 +12,12 @@ import { cn } from "@/lib/utils";
 type OrderTab = "ongoing" | "delivered" | "cancelled";
 
 const statusClass: Record<OrderStatus, string> = {
-  pending: "bg-[#eef6fb] text-[#048bdc]",
-  awaiting: "bg-[#f5c451] text-white",
-  transit: "bg-[#48b4e8] text-white",
-  confirmed: "bg-[#3cb371] text-white",
-  delivered: "bg-[#14181b] text-white",
-  cancelled: "bg-[#a5a5a5] text-white",
+  pending: "bg-[color:var(--shop-accent-soft)] text-[color:var(--shop-accent)]",
+  awaiting: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  transit: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+  confirmed: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+  delivered: "bg-[color:var(--shop-ink)] text-[color:var(--shop-bg)]",
+  cancelled: "bg-[color:var(--shop-surface-muted)] text-[color:var(--shop-muted)]",
 };
 
 const statusLabel: Record<OrderStatus, string> = {
@@ -70,19 +71,29 @@ export function OrdersView({ orders }: { orders: CustomerOrder[] }) {
   const selectedOrder = visible.find((order) => order.id === selected) ?? null;
 
   return (
-    <div className="relative mx-auto min-h-dvh w-full max-w-[1440px] bg-[#fdfdfd] pb-16 desk:min-h-[923px] desk:pb-[80px]">
+    <div className="relative flex min-h-dvh w-full flex-col bg-[color:var(--shop-bg)] text-[color:var(--shop-ink)]">
       <HeaderNav variant="orders" />
-      <div className="mx-auto w-full max-w-[1132px] px-4 pt-6 desk:px-0 desk:pt-[120px]">
-        <div className="flex items-center gap-[8px]">
-          <Link href="/home" aria-label="Back">
-            <ArrowLeftIcon size={22} color="#14181b" />
+
+      <section className="mx-auto w-full max-w-[1200px] flex-1 px-4 pt-6 pb-14 sm:px-5 sm:pt-8 sm:pb-16 desk:pt-32">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/home"
+            aria-label="Back"
+            className="flex size-9 items-center justify-center rounded-full border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] text-[color:var(--shop-ink)] transition-colors hover:border-[color:var(--shop-accent)]"
+          >
+            <ArrowLeftIcon size={18} color="currentColor" />
           </Link>
-          <h1 className="m-0 font-semibold text-[24px] leading-[29px] text-[#14181b]">
-            {tab === "delivered" ? "Your Orders" : "Order"}
-          </h1>
+          <div>
+            <span className="text-[11px] font-semibold tracking-[0.18em] text-[color:var(--shop-accent)] uppercase">
+              Courier &amp; Fulfilment
+            </span>
+            <h1 className="m-0 font-display text-[28px] leading-[1.1] text-[color:var(--shop-ink)] sm:text-[34px]">
+              {tab === "delivered" ? "Your Orders" : "Order Tracking"}
+            </h1>
+          </div>
         </div>
 
-        <div className="mt-[20px] flex items-center gap-4 overflow-x-auto border-b border-solid border-[#eef0f2] desk:gap-[24px]">
+        <div className="mt-6 flex items-center gap-6 overflow-x-auto border-b border-[color:var(--shop-line)]">
           {(
             [
               ["ongoing", "Ongoing order", counts.ongoing],
@@ -94,8 +105,10 @@ export function OrdersView({ orders }: { orders: CustomerOrder[] }) {
               key={key}
               type="button"
               className={cn(
-                "relative flex shrink-0 cursor-pointer items-center gap-[8px] border-0 bg-transparent pb-[12px] font-medium text-[14px] leading-[17px]",
-                tab === key ? "text-[#296cf0]" : "text-[#a5a5a5]",
+                "relative flex shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent pb-3.5 font-semibold text-[14px] transition-colors",
+                tab === key
+                  ? "text-[color:var(--shop-accent)]"
+                  : "text-[color:var(--shop-muted)] hover:text-[color:var(--shop-ink)]",
               )}
               onClick={() => {
                 setTab(key);
@@ -104,47 +117,47 @@ export function OrdersView({ orders }: { orders: CustomerOrder[] }) {
             >
               {label}
               {count > 0 && tab === key ? (
-                <span className="flex size-[20px] items-center justify-center rounded-full bg-[#296cf0] font-medium text-[11px] text-white">
+                <span className="flex size-5 items-center justify-center rounded-full bg-[color:var(--shop-accent)] font-semibold text-[11px] text-[color:var(--shop-accent-contrast)]">
                   {count}
                 </span>
               ) : null}
               {tab === key ? (
-                <span className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#296cf0]" />
+                <span className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[color:var(--shop-accent)]" />
               ) : null}
             </button>
           ))}
         </div>
 
-        <div className="mt-[24px] flex flex-col items-stretch gap-6 lg:flex-row lg:items-start desk:gap-[24px]">
-          <div className="flex w-full flex-col gap-[12px] lg:w-[430px] lg:shrink-0">
+        <div className="mt-7 flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
+          <div className="flex w-full flex-col gap-3 lg:w-[420px] lg:shrink-0">
             {visible.length === 0 ? (
-              <p className="px-[16px] py-[16px] font-normal text-[14px] leading-[20px] text-[#a5a5a5]">
+              <div className="rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] px-5 py-8 text-center text-[14px] text-[color:var(--shop-muted)]">
                 No orders in this tab yet.
-              </p>
+              </div>
             ) : null}
             {visible.map((order) => (
               <button
                 key={order.id}
                 type="button"
                 className={cn(
-                  "flex cursor-pointer items-center justify-between rounded-[12px] border border-solid bg-white px-[16px] py-[16px] text-left",
+                  "flex cursor-pointer items-center justify-between rounded-[20px] border bg-[color:var(--shop-surface)] px-5 py-4 text-left transition-all",
                   selected === order.id
-                    ? "border-[#e4e8eb] shadow-[0_8px_24px_rgba(20,24,27,0.06)]"
-                    : "border-transparent",
+                    ? "border-[color:var(--shop-accent)] shadow-[0_14px_36px_rgba(12,23,38,0.08)]"
+                    : "border-[color:var(--shop-line)] hover:border-[color:var(--shop-accent)]/40",
                 )}
                 onClick={() => setSelected(order.id)}
               >
                 <div>
-                  <p className="font-medium text-[14px] leading-[17px] text-[#14181b]">
+                  <p className="font-display text-[17px] font-medium text-[color:var(--shop-ink)]">
                     {order.productName}
                   </p>
-                  <p className="mt-[4px] font-normal text-[12px] leading-[15px] text-[#a5a5a5]">
+                  <p className="mt-1 font-normal text-[12.5px] text-[color:var(--shop-muted)]">
                     {formatPlaced(order.createdAt)}
                   </p>
                 </div>
                 <span
                   className={cn(
-                    "rounded-[20px] px-[10px] py-[6px] font-medium text-[11px] leading-[13px] whitespace-nowrap",
+                    "rounded-full px-3 py-1 font-semibold text-[11px] whitespace-nowrap",
                     statusClass[order.status],
                   )}
                 >
@@ -154,20 +167,21 @@ export function OrdersView({ orders }: { orders: CustomerOrder[] }) {
             ))}
           </div>
 
-          <div className="min-h-[280px] flex-1 rounded-[12px] bg-[#f5f6f8] p-4 sm:min-h-[520px] sm:p-[24px]">
+          <div className="min-h-[320px] flex-1 rounded-[28px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] p-5 shadow-[0_24px_70px_rgba(12,23,38,0.05)] sm:min-h-[500px] sm:p-8">
             {selectedOrder ? (
               <OrderDetail order={selectedOrder} />
             ) : (
-              <div className="flex h-full min-h-[480px] items-center justify-center">
-                <p className="w-[220px] text-center font-normal text-[14px] leading-[20px] text-[#a5a5a5]">
-                  No order has been selected, click on order to display order
-                  detail here
+              <div className="flex h-full min-h-[420px] items-center justify-center">
+                <p className="max-w-[240px] text-center font-normal text-[14px] leading-[1.6] text-[color:var(--shop-muted)]">
+                  No order has been selected. Click an order on the left to inspect its tracking and payment details.
                 </p>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </section>
+
+      <Footer />
     </div>
   );
 }
@@ -195,74 +209,76 @@ function deliveryEstimate(order: CustomerOrder) {
 
 function OrderDetail({ order }: { order: CustomerOrder }) {
   return (
-    <div className="rounded-[12px] bg-white p-[20px]">
-      <div className="flex items-center justify-between">
-        <p className="font-medium text-[16px] leading-[19px] text-[#14181b]">
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--shop-line)] pb-4">
+        <p className="font-display text-[22px] font-medium text-[color:var(--shop-ink)]">
           {order.productName}
         </p>
-        <span className={cn("rounded-[20px] px-[10px] py-[6px] font-medium text-[11px]", statusClass[order.status])}>
+        <span className={cn("rounded-full px-3 py-1 font-semibold text-[11.5px]", statusClass[order.status])}>
           {statusLabel[order.status]}
         </span>
       </div>
 
-      <div className="mt-[20px] grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-[16px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 rounded-[18px] border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] p-4 sm:grid-cols-2">
         <div>
-          <p className="font-normal text-[12px] leading-[15px] text-[#a5a5a5]">
+          <p className="font-normal text-[12px] text-[color:var(--shop-muted)]">
             Estimated delivery date
           </p>
-          <p className="mt-[4px] font-medium text-[14px] leading-[17px] text-[#14181b]">
+          <p className="mt-1 font-display text-[16px] font-medium text-[color:var(--shop-ink)]">
             {deliveryEstimate(order)}
           </p>
         </div>
         <div>
-          <p className="font-normal text-[12px] leading-[15px] text-[#a5a5a5]">
+          <p className="font-normal text-[12px] text-[color:var(--shop-muted)]">
             Quantity placed
           </p>
-          <p className="mt-[4px] font-medium text-[14px] leading-[17px] text-[#14181b]">
+          <p className="mt-1 font-display text-[16px] font-medium text-[color:var(--shop-ink)]">
             {order.quantity}
           </p>
         </div>
       </div>
 
-      <p className="mt-[24px] font-medium text-[14px] leading-[17px] text-[#14181b]">
+      <p className="mt-6 font-display text-[17px] font-medium text-[color:var(--shop-ink)]">
         Tracking status
       </p>
-      <div className="mt-[12px] flex flex-col">
+      <div className="mt-3 flex flex-col">
         {trackingSteps.map((step, index) => (
-          <div key={step.title} className="flex gap-[12px]">
+          <div key={step.title} className="flex gap-3">
             <div className="flex flex-col items-center">
               <TickCircleIcon
                 size={20}
-                color={stepReached(order, index) ? "#16a34a" : "#a5a5a5"}
+                color={stepReached(order, index) ? "#16a34a" : "var(--shop-muted)"}
               />
               {index < trackingSteps.length - 1 ? (
-                <span className="my-[2px] h-[36px] w-px bg-[#cfead8]" />
+                <span className="my-1 h-[34px] w-px bg-[color:var(--shop-line)]" />
               ) : null}
             </div>
-            <div className="flex flex-1 items-start justify-between pb-[12px]">
+            <div className="flex flex-1 items-start justify-between pb-3">
               <div>
-                <p className="font-medium text-[13px] leading-[16px] text-[#14181b]">
+                <p className="font-semibold text-[13.5px] text-[color:var(--shop-ink)]">
                   {step.title}
                 </p>
-                <p className="font-normal text-[12px] leading-[15px] text-[#a5a5a5]">
+                <p className="font-normal text-[12.5px] text-[color:var(--shop-muted)]">
                   {step.detail}
                 </p>
               </div>
-              <p className="font-normal text-[12px] leading-[15px] text-[#a5a5a5]">
+              <p className="font-normal text-[12px] text-[color:var(--shop-muted)]">
                 {trackingDate(order, index)}
               </p>
             </div>
           </div>
         ))}
         {order.status === "cancelled" ? (
-          <div className="flex gap-[12px]">
-            <TickCircleIcon size={20} color="#a5a5a5" />
+          <div className="flex gap-3">
+            <TickCircleIcon size={20} color="var(--shop-muted)" />
             <div className="flex flex-1 items-start justify-between">
               <div>
-                <p className="font-medium text-[13px] leading-[16px] text-[#14181b]">Cancelled</p>
-                <p className="font-normal text-[12px] leading-[15px] text-[#a5a5a5]">This order will not be delivered</p>
+                <p className="font-semibold text-[13.5px] text-[color:var(--shop-ink)]">Cancelled</p>
+                <p className="font-normal text-[12.5px] text-[color:var(--shop-muted)]">
+                  This order will not be delivered
+                </p>
               </div>
-              <p className="font-normal text-[12px] leading-[15px] text-[#a5a5a5]">
+              <p className="font-normal text-[12px] text-[color:var(--shop-muted)]">
                 {order.cancelledAt ? formatDay(order.cancelledAt) : ""}
               </p>
             </div>
@@ -270,13 +286,13 @@ function OrderDetail({ order }: { order: CustomerOrder }) {
         ) : null}
       </div>
 
-      <div className="mt-[8px] grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-[16px]">
+      <div className="mt-5 grid grid-cols-1 gap-6 border-t border-[color:var(--shop-line)] pt-5 sm:grid-cols-2">
         <div>
-          <p className="mb-[8px] font-medium text-[14px] leading-[17px] text-[#14181b]">
+          <p className="mb-2 font-display text-[16px] font-medium text-[color:var(--shop-ink)]">
             Payment information
           </p>
           <Summary label="Payment method" value={order.paystackChannel ?? "Paystack"} />
-          <p className="mt-[10px] font-medium text-[12px] text-[#14181b]">
+          <p className="mt-3 font-semibold text-[12.5px] text-[color:var(--shop-ink)]">
             Payment detail
           </p>
           <Summary label="Item/s cost" value={formatNgn(order.unitPriceKobo * order.quantity)} />
@@ -284,7 +300,7 @@ function OrderDetail({ order }: { order: CustomerOrder }) {
           <Summary label="Total" value={formatNgn(order.amountKobo)} />
         </div>
         <div>
-          <p className="mb-[8px] font-medium text-[14px] leading-[17px] text-[#14181b]">
+          <p className="mb-2 font-display text-[16px] font-medium text-[color:var(--shop-ink)]">
             Delivery information
           </p>
           <Summary label="State" value={order.state || "—"} />
@@ -298,9 +314,9 @@ function OrderDetail({ order }: { order: CustomerOrder }) {
 
 function Summary({ label, value }: { label: string; value: string }) {
   return (
-    <div className="mt-[6px] flex items-start justify-between gap-[12px]">
-      <p className="font-normal text-[12px] leading-[15px] text-[#a5a5a5]">{label}</p>
-      <p className="max-w-[180px] text-right font-medium text-[12px] leading-[15px] text-[#14181b]">
+    <div className="mt-1.5 flex items-start justify-between gap-3">
+      <p className="font-normal text-[12.5px] text-[color:var(--shop-muted)]">{label}</p>
+      <p className="max-w-[200px] text-right font-medium text-[12.5px] text-[color:var(--shop-ink)]">
         {value}
       </p>
     </div>

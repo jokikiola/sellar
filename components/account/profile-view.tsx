@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PlaceOrderModal } from "@/components/checkout/place-order-modal";
 import { CallCallingIcon, CrossIcon, EditIcon, SmsIcon, UnlockIcon, UserIcon } from "@/components/icons";
 import { CtaButton } from "@/components/landing/cta-button";
+import { Footer } from "@/components/landing/footer";
 import { HeaderNav } from "@/components/landing/header-nav";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { DeliveryAddress } from "@/lib/orders";
@@ -140,75 +141,116 @@ export function ProfileView({
   }
 
   return (
-    <div className="relative mx-auto min-h-dvh w-full max-w-[1440px] bg-[#fdfdfd] pb-16">
+    <div className="relative flex min-h-dvh w-full flex-col bg-[color:var(--shop-bg)] text-[color:var(--shop-ink)]">
       <HeaderNav variant="signedIn" />
-      <div className="mx-auto w-full max-w-[1031px] px-4 pt-6 desk:px-0 desk:pt-[120px]">
-        <h1 className="m-0 font-medium text-[20px] leading-[24px] text-[#14181b]">Profile</h1>
-        <div className="relative mt-[20px]">
-          <img
-            src="/images/profile-cover.png"
-            alt=""
-            className="block h-[112px] w-full rounded-[8px] object-cover object-left desk:h-auto"
-          />
-          <div className="absolute bottom-[-28px] left-0 flex size-[72px] items-center justify-center rounded-full bg-[#296cf0] font-semibold text-[22px] leading-none text-white ring-[4px] ring-white">
-            {initials(name)}
-          </div>
-        </div>
-        <div className="mt-[44px] flex items-end gap-[28px] border-b border-solid border-[#f2f3f8]">
-          <TabButton active={tab === "about"} onClick={() => setTab("about")}>
-            About me
-          </TabButton>
-          <TabButton active={tab === "security"} onClick={() => setTab("security")}>
-            Security
-          </TabButton>
-        </div>
 
-        {tab === "about" ? (
-          <div className="mt-[24px] flex flex-col gap-[20px]">
-            <ReadOnlyField label="Full name" value={name} icon={<UserIcon size={18} color="#a5a5a5" />} />
-            <ReadOnlyField label="Email address" value={email} icon={<SmsIcon size={18} color="#a5a5a5" />} />
-            <ReadOnlyField label="Phone number" value={phone || "—"} icon={<CallCallingIcon size={18} color="#a5a5a5" />} />
-            <div>
-              <div className="mb-[12px] flex items-center justify-between gap-3">
-                <p className="m-0 font-medium text-[14px] leading-[17px] text-[#14181b]">Delivery Address</p>
-                <button
-                  type="button"
-                  className="inline-flex cursor-pointer items-center gap-[4px] border-0 bg-transparent p-0 font-medium text-[13px] leading-[16px] text-[#296cf0]"
-                  onClick={() => setAddressOpen(true)}
-                >
-                  <EditIcon size={16} color="#296cf0" />
-                  Change delivery address
-                </button>
-              </div>
-              <div className="flex flex-col gap-[10px] rounded-[8px] bg-[#f8f8f8] px-[16px] py-[14px]">
-                <AddressRow label="State" value={address?.state || "—"} />
-                <AddressRow label="City/Town" value={address?.town || "—"} />
-                <AddressRow label="Phone number" value={address?.phone || phone || "—"} />
-                <AddressRow label="Nearest landmark" value={address?.landmark || "—"} />
-              </div>
+      <section className="mx-auto w-full max-w-[1060px] flex-1 px-4 pt-6 pb-16 sm:px-5 sm:pt-8 desk:pt-32">
+        <div className="overflow-hidden rounded-[28px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] shadow-[0_24px_70px_rgba(12,23,38,0.06)]">
+          {/* Editorial Banner Header */}
+          <div
+            className="relative h-[140px] w-full overflow-hidden border-b border-[color:var(--shop-line)] sm:h-[168px]"
+            style={{ backgroundImage: "var(--shop-hero-overlay)" }}
+          >
+            <div
+              className="pointer-events-none absolute inset-0 opacity-60"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right, var(--shop-line) 1px, transparent 1px), linear-gradient(to bottom, var(--shop-line) 1px, transparent 1px)",
+                backgroundSize: "4.5rem 4.5rem",
+              }}
+              aria-hidden
+            />
+            <div className="relative flex h-full items-start justify-between px-6 pt-5 sm:px-9">
+              <span className="rounded-full border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)]/85 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-[color:var(--shop-accent)] uppercase">
+                Reader Profile
+              </span>
             </div>
           </div>
-        ) : (
-          <div className="mt-[24px]">
-            <div className="flex flex-col gap-4 rounded-[8px] border border-solid border-[#f2f3f8] bg-white px-[16px] py-[16px] sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="m-0 font-medium text-[14px] leading-[17px] text-[#14181b]">Update your password</p>
-                <p className="mt-[4px] font-normal text-[13px] leading-[16px] text-[#a5a5a5]">
-                  Change your password to a new one
-                </p>
+
+          <div className="px-6 pb-8 sm:px-9 sm:pb-10">
+            <div className="-mt-10 flex flex-wrap items-end justify-between gap-4">
+              <div className="flex items-end gap-4">
+                <div className="flex size-[76px] items-center justify-center rounded-full bg-[color:var(--shop-accent)] font-display text-[26px] font-medium leading-none text-[color:var(--shop-accent-contrast)] ring-4 ring-[color:var(--shop-surface)]">
+                  {initials(name)}
+                </div>
+                <div className="pb-1">
+                  <h1 className="m-0 font-display text-[26px] leading-[1.1] text-[color:var(--shop-ink)]">
+                    {name}
+                  </h1>
+                  <p className="mt-0.5 text-[13.5px] text-[color:var(--shop-muted)]">{email}</p>
+                </div>
               </div>
-              <button
-                type="button"
-                className="cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-[14px] leading-[17px] text-[#296cf0]"
-                onClick={() => { setError(null); setStep("send"); }}
-              >
-                Change password
-              </button>
             </div>
-            {notice ? <p className="mt-[16px] font-medium text-[13px] leading-[16px] text-[#048bdc]">{notice}</p> : null}
+
+            <div className="mt-8 flex items-end gap-7 border-b border-[color:var(--shop-line)]">
+              <TabButton active={tab === "about"} onClick={() => setTab("about")}>
+                About me
+              </TabButton>
+              <TabButton active={tab === "security"} onClick={() => setTab("security")}>
+                Security
+              </TabButton>
+            </div>
+
+            {tab === "about" ? (
+              <div className="mt-7 flex flex-col gap-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <ReadOnlyField label="Full name" value={name} icon={<UserIcon size={18} color="currentColor" />} />
+                  <ReadOnlyField label="Email address" value={email} icon={<SmsIcon size={18} color="currentColor" />} />
+                </div>
+                <ReadOnlyField label="Phone number" value={phone || "—"} icon={<CallCallingIcon size={18} color="currentColor" />} />
+                <div className="mt-2">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p className="m-0 font-semibold text-[14px] text-[color:var(--shop-ink)]">Delivery Address</p>
+                    <button
+                      type="button"
+                      className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 font-semibold text-[13px] text-[color:var(--shop-accent)] hover:underline"
+                      onClick={() => setAddressOpen(true)}
+                    >
+                      <EditIcon size={16} color="currentColor" />
+                      Change delivery address
+                    </button>
+                  </div>
+                  <div className="flex flex-col gap-2.5 rounded-[18px] border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] px-5 py-4">
+                    <AddressRow label="State" value={address?.state || "—"} />
+                    <AddressRow label="City/Town" value={address?.town || "—"} />
+                    <AddressRow label="Phone number" value={address?.phone || phone || "—"} />
+                    <AddressRow label="Nearest landmark" value={address?.landmark || "—"} />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-7">
+                <div className="flex flex-col gap-4 rounded-[18px] border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="m-0 font-display text-[18px] font-medium text-[color:var(--shop-ink)]">
+                      Update your password
+                    </p>
+                    <p className="mt-1 font-normal text-[13.5px] text-[color:var(--shop-muted)]">
+                      Change your password using a one-time verification code sent to your email.
+                    </p>
+                  </div>
+                  <CtaButton
+                    type="button"
+                    variant="outline"
+                    className="h-11 px-5 text-[13.5px]"
+                    onClick={() => {
+                      setError(null);
+                      setStep("send");
+                    }}
+                  >
+                    Change password
+                  </CtaButton>
+                </div>
+                {notice ? (
+                  <p className="mt-4 font-medium text-[13.5px] text-[color:var(--shop-accent)]">{notice}</p>
+                ) : null}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      </section>
+
+      <Footer />
 
       {addressOpen ? (
         <PlaceOrderModal
@@ -224,29 +266,36 @@ export function ProfileView({
       <Dialog open={step !== null} onOpenChange={(open) => { if (!open) closeDialog(); }}>
         <DialogContent
           showCloseButton={false}
-          overlayClassName="z-[80] bg-[#e4e7f5]/55 supports-backdrop-filter:backdrop-blur-md!"
-          className="z-[80] gap-0 rounded-[16px] bg-white p-[24px] text-[#14181b] shadow-[0_8px_32px_rgba(20,24,27,0.08)] ring-0 sm:max-w-[400px]"
+          overlayClassName="z-[80] bg-black/55 supports-backdrop-filter:backdrop-blur-md!"
+          className="z-[80] gap-0 rounded-[24px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] p-6 text-[color:var(--shop-ink)] shadow-[0_24px_70px_rgba(0,0,0,0.28)] ring-0 sm:max-w-[420px]"
         >
-          <div className="mb-[16px] flex items-center justify-between">
-            <DialogTitle className="m-0 font-medium text-[16px] leading-[20px] text-[#14181b]">
-              {step === "send" ? "Send OTP" : step === "otp" ? "OTP" : "Change password"}
+          <div className="mb-4 flex items-center justify-between border-b border-[color:var(--shop-line)] pb-3.5">
+            <DialogTitle className="m-0 font-display text-[20px] text-[color:var(--shop-ink)]">
+              {step === "send" ? "Send OTP" : step === "otp" ? "Verify OTP" : "Change password"}
             </DialogTitle>
-            <DialogClose aria-label="Close" className="flex size-5 cursor-pointer items-center justify-center border-0 bg-transparent p-0">
-              <CrossIcon size={18} color="#14181b" />
+            <DialogClose
+              aria-label="Close"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] text-[color:var(--shop-ink)]"
+            >
+              <CrossIcon size={15} color="currentColor" />
             </DialogClose>
           </div>
 
           {step === "send" ? (
             <>
-              <p className="m-0 font-normal text-[14px] leading-[20px] text-[#626262]">
-                We want to send a One-Time-Password to your registered email address to enable you change your password
+              <p className="m-0 font-normal text-[14px] leading-[1.6] text-[color:var(--shop-ink-soft)]">
+                We will send a One-Time-Password to your registered email address so you can update your password.
               </p>
-              {error ? <p className="mt-[12px] font-medium text-[13px] leading-[16px] text-[#b42318]">{error}</p> : null}
-              <div className="mt-[24px] flex items-center justify-end gap-[16px]">
-                <button type="button" className="cursor-pointer border-0 bg-transparent p-0 font-medium text-[14px] text-[#626262]" onClick={closeDialog}>
+              {error ? <p className="mt-3 font-medium text-[13px] text-red-500">{error}</p> : null}
+              <div className="mt-6 flex items-center justify-end gap-4">
+                <button
+                  type="button"
+                  className="cursor-pointer border-0 bg-transparent p-0 font-medium text-[14px] text-[color:var(--shop-muted)]"
+                  onClick={closeDialog}
+                >
                   Cancel
                 </button>
-                <CtaButton type="button" disabled={pending} className="h-[40px] px-[22px] text-[14px]" onClick={() => void sendOtp()}>
+                <CtaButton type="button" disabled={pending} className="h-[42px] px-5 text-[14px]" onClick={() => void sendOtp()}>
                   Proceed
                 </CtaButton>
               </div>
@@ -255,11 +304,11 @@ export function ProfileView({
 
           {step === "otp" ? (
             <>
-              <p className="m-0 font-medium text-[14px] leading-[17px] text-[#14181b]">Verify OTP</p>
-              <p className="mt-[6px] font-normal text-[13px] leading-[18px] text-[#626262]">
+              <p className="m-0 font-medium text-[14px] text-[color:var(--shop-ink)]">Enter verification code</p>
+              <p className="mt-1 font-normal text-[13px] text-[color:var(--shop-muted)]">
                 We have sent an 8 digit code to {maskEmail(email)}
               </p>
-              <div className="mt-[16px] flex justify-between gap-[8px]">
+              <div className="mt-4 flex justify-between gap-2">
                 {code.map((digit, index) => (
                   <input
                     key={index}
@@ -270,7 +319,7 @@ export function ProfileView({
                     maxLength={OTP_LENGTH}
                     value={digit}
                     aria-label={`Digit ${index + 1}`}
-                    className="h-[44px] w-full rounded-[8px] border border-solid border-[#e4e8eb] bg-[#f8f8f8] text-center font-medium text-[16px] text-[#14181b] outline-none"
+                    className="h-[44px] w-full rounded-[10px] border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] text-center font-semibold text-[16px] text-[color:var(--shop-ink)] outline-none focus:border-[color:var(--shop-accent)]"
                     onChange={(event) => {
                       const digits = event.target.value.replace(/\D/g, "");
                       if (digits.length > 1) {
@@ -295,16 +344,16 @@ export function ProfileView({
                   />
                 ))}
               </div>
-              <div className="mt-[12px] flex items-center justify-between gap-3">
+              <div className="mt-3 flex items-center justify-between gap-3">
                 {otpNotice && !error ? (
-                  <p className="m-0 font-medium text-[13px] leading-[16px] text-[#048bdc]">{otpNotice}</p>
+                  <p className="m-0 font-medium text-[13px] text-[color:var(--shop-accent)]">{otpNotice}</p>
                 ) : (
                   <span />
                 )}
                 <button
                   type="button"
                   disabled={pending || resendIn > 0}
-                  className="cursor-pointer border-0 bg-transparent p-0 font-medium text-[13px] leading-[16px] text-[#296cf0] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-[13px] text-[color:var(--shop-accent)] disabled:cursor-not-allowed disabled:opacity-60"
                   onClick={() => {
                     if (pending || resendIn > 0) return;
                     setCode(emptyOtp());
@@ -316,10 +365,10 @@ export function ProfileView({
                   {resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
                 </button>
               </div>
-              {error ? <p className="mt-[12px] font-medium text-[13px] leading-[16px] text-[#b42318]">{error}</p> : null}
+              {error ? <p className="mt-3 font-medium text-[13px] text-red-500">{error}</p> : null}
               <CtaButton
                 type="button"
-                className="mt-[20px] h-[48px] w-full"
+                className="mt-5 h-[48px] w-full"
                 onClick={() => {
                   if (code.join("").length !== OTP_LENGTH) {
                     setError(`Enter the ${OTP_LENGTH} digit code from your email.`);
@@ -349,7 +398,7 @@ export function ProfileView({
                 onChange={setPassword}
                 onToggle={() => setShowPassword((value) => !value)}
               />
-              <div className="mt-[16px]">
+              <div className="mt-4">
                 <PasswordField
                   label="Confirm password"
                   placeholder="Confirm password"
@@ -359,8 +408,8 @@ export function ProfileView({
                   onToggle={() => setShowConfirm((value) => !value)}
                 />
               </div>
-              {error ? <p className="mt-[12px] font-medium text-[13px] leading-[16px] text-[#b42318]">{error}</p> : null}
-              <CtaButton type="submit" disabled={pending} className="mt-[20px] h-[48px] w-full">
+              {error ? <p className="mt-3 font-medium text-[13px] text-red-500">{error}</p> : null}
+              <CtaButton type="submit" disabled={pending} className="mt-5 h-[48px] w-full">
                 Change password
               </CtaButton>
             </form>
@@ -384,8 +433,10 @@ function TabButton({
     <button
       type="button"
       className={cn(
-        "cursor-pointer border-0 border-b-2 border-solid bg-transparent px-0 pb-[8px] font-medium text-[14px] leading-[17px]",
-        active ? "border-[#296cf0] text-[#296cf0]" : "border-transparent text-[#a5a5a5]",
+        "cursor-pointer border-0 border-b-2 border-solid bg-transparent px-0 pb-2.5 font-semibold text-[14px] transition-colors",
+        active
+          ? "border-[color:var(--shop-accent)] text-[color:var(--shop-accent)]"
+          : "border-transparent text-[color:var(--shop-muted)] hover:text-[color:var(--shop-ink)]",
       )}
       onClick={onClick}
     >
@@ -396,15 +447,17 @@ function TabButton({
 
 function ReadOnlyField({ label, value, icon }: { label: string; value: string; icon: ReactNode }) {
   return (
-    <label className="flex flex-col gap-[8px]">
-      <span className="font-medium text-[14px] leading-[17px] text-[#14181b]">{label}</span>
+    <label className="flex flex-col gap-2">
+      <span className="font-semibold text-[13.5px] text-[color:var(--shop-ink)]">{label}</span>
       <span className="relative block">
         <input
           readOnly
           value={value}
-          className="h-[48px] w-full rounded-[8px] border border-solid border-[#e4e8eb] bg-white px-[16px] pr-[40px] font-normal text-[14px] leading-[normal] text-[#14181b] outline-none"
+          className="h-[48px] w-full rounded-[12px] border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] px-4 pr-10 font-normal text-[14px] text-[color:var(--shop-ink)] outline-none"
         />
-        <span className="pointer-events-none absolute top-1/2 right-[12px] -translate-y-1/2">{icon}</span>
+        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[color:var(--shop-muted)]">
+          {icon}
+        </span>
       </span>
     </label>
   );
@@ -412,9 +465,9 @@ function ReadOnlyField({ label, value, icon }: { label: string; value: string; i
 
 function AddressRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-[16px]">
-      <p className="font-normal text-[13px] leading-[16px] text-[#a5a5a5]">{label}</p>
-      <p className="max-w-[220px] text-right font-medium text-[13px] leading-[16px] text-[#14181b]">{value}</p>
+    <div className="flex items-start justify-between gap-4">
+      <p className="font-normal text-[13px] text-[color:var(--shop-muted)]">{label}</p>
+      <p className="max-w-[260px] text-right font-medium text-[13.5px] text-[color:var(--shop-ink)]">{value}</p>
     </div>
   );
 }
@@ -435,8 +488,8 @@ function PasswordField({
   onToggle: () => void;
 }) {
   return (
-    <label className="flex flex-col gap-[8px]">
-      <span className="font-medium text-[14px] leading-[17px] text-[#14181b]">{label}</span>
+    <label className="flex flex-col gap-2">
+      <span className="font-semibold text-[13.5px] text-[color:var(--shop-ink)]">{label}</span>
       <span className="relative block">
         <input
           type={shown ? "text" : "password"}
@@ -444,15 +497,15 @@ function PasswordField({
           placeholder={placeholder}
           autoComplete="new-password"
           onChange={(event) => onChange(event.target.value)}
-          className="h-[48px] w-full rounded-[8px] border border-solid border-[#e4e8eb] bg-white px-[16px] pr-[40px] font-normal text-[14px] text-[#14181b] outline-none placeholder:text-[#a5a5a5]"
+          className="h-[48px] w-full rounded-[12px] border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] px-4 pr-10 font-normal text-[14px] text-[color:var(--shop-ink)] outline-none placeholder:text-[color:var(--shop-muted)] focus:border-[color:var(--shop-accent)]"
         />
         <button
           type="button"
           aria-label={shown ? "Hide password" : "Show password"}
-          className="absolute top-1/2 right-[12px] -translate-y-1/2 cursor-pointer border-0 bg-transparent p-0 text-[#a5a5a5]"
+          className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-0 text-[color:var(--shop-muted)]"
           onClick={onToggle}
         >
-          <UnlockIcon size={18} color="#a5a5a5" />
+          <UnlockIcon size={18} color="currentColor" />
         </button>
       </span>
     </label>

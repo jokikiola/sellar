@@ -29,7 +29,6 @@ export function BookCover({
           width={720}
           height={1080}
           className="absolute top-[-9.93%] left-[-0.22%] h-[112.85%] w-[104.74%] max-w-none"
-          quality={100}
         />
       )}
     </div>

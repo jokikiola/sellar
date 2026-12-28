@@ -1,13 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 
-const quickLinks = [
-  { href: "/#formats", label: "Get a copy" },
-  { href: "/#about-book", label: "About Book" },
-  { href: "/#about-author", label: "About Author" },
+const storeLinks = [
+  { href: "/books", label: "All Books" },
+  { href: "/#about-book", label: "About the Book" },
+  { href: "/#about-author", label: "About the Author" },
   { href: "/#faqs", label: "FAQs" },
-  { href: "/#reviews", label: "Reviews" },
-  { href: "/contact", label: "Contact us" },
+  { href: "/contact", label: "Contact the Desk" },
+] as const;
+
+const policyLinks = [
   { href: "/privacy", label: "Privacy policy" },
   { href: "/delivery", label: "Delivery and returns" },
   { href: "/terms", label: "Terms of use" },
@@ -15,56 +16,79 @@ const quickLinks = [
 
 export function Footer() {
   return (
-    <footer className="relative min-h-[280px] w-full shrink-0 overflow-hidden bg-[#f9f9f9] px-5 py-10 desk:h-[334px] desk:overflow-clip desk:px-0 desk:py-0">
-      <div className="absolute right-0 bottom-0 left-0 h-[640px] desk:bottom-0 desk:left-[calc(50%+0.5px)] desk:h-[986px] desk:w-[1479px] desk:-translate-x-1/2">
-        <Image
-          src="/images/footer-bg.png"
-          alt=""
-          fill
-          sizes="1479px"
-          quality={100}
-          className="object-cover"
-        />
-      </div>
-      <div className="relative z-[1] mx-auto flex w-full max-w-[1206px] flex-col items-center desk:absolute desk:top-1/2 desk:left-1/2 desk:w-[1206px] desk:-translate-x-1/2 desk:-translate-y-1/2">
-        <div className="flex w-full flex-col items-start gap-5 desk:gap-[20px]">
-          <div className="flex w-full flex-col items-start gap-2.5 desk:gap-[10px]">
-            <p className="w-full font-bold text-[20px] leading-[normal] text-[#000715]">
-              Quick links
+    <footer className="relative w-full overflow-hidden border-t border-[color:var(--shop-line)] bg-[color:var(--shop-bg-deep)] px-4 py-14 sm:px-5 sm:py-20">
+      <div className="relative mx-auto flex w-full max-w-[1280px] flex-col gap-10 sm:gap-12">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-[minmax(0,1.4fr)_1fr_1fr_1fr]">
+          {/* Colophon Brand Column */}
+          <div className="min-w-0 sm:col-span-2 md:col-span-1">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-[color:var(--shop-accent)] uppercase">
+              <span>Independent Imprint</span>
+            </div>
+            <p className="mt-2 font-display text-[26px] leading-[1.08] tracking-[-0.02em] text-[color:var(--shop-ink)] sm:text-[30px]">
+              Sacred But Fully Known
             </p>
-            <div className="flex h-[65px] w-full items-center justify-center overflow-x-auto border border-solid border-[#048bdc] bg-[#296cf0]">
-              <div className="flex shrink-0 flex-nowrap items-center justify-center">
-                {quickLinks.map((link) => (
+            <p className="mt-3 max-w-[26rem] text-[14.5px] leading-[1.65] text-[color:var(--shop-muted)]">
+              A contemporary bookshop and literary house dedicated to stories of faith, identity,
+              and becoming fully known.
+            </p>
+          </div>
+
+          {/* Reading Room Navigation */}
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-[color:var(--shop-muted)] uppercase">
+              Reading Room
+            </p>
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {storeLinks.map((link) => (
+                <li key={link.href}>
                   <Link
-                    key={link.href}
                     href={link.href}
-                    className="flex items-center justify-center px-2 py-[10px] font-normal text-[14px] leading-[normal] whitespace-nowrap text-white sm:px-[10px] sm:text-[16px]"
+                    className="text-[14px] text-[color:var(--shop-ink-soft)] transition-colors hover:text-[color:var(--shop-accent)]"
                   >
                     {link.label}
                   </Link>
-                ))}
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col items-start desk:h-[123px] desk:shrink-0">
-              <div className="flex items-center justify-center p-1 desk:p-[10px]">
-                <p className="font-bold text-[16px] leading-[normal] text-black">
-                  Lagos, Nigeria
-                </p>
-              </div>
-              <div className="flex items-center justify-center p-1 desk:p-[10px]">
-                <p className="font-normal text-[16px] leading-[normal] text-black">
-                  358 Herbert Macaulay Way, Yaba, Lagos
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center justify-center p-1 desk:p-[10px]">
-              <p className="font-normal text-[14px] leading-[normal] text-black sm:text-[16px] desk:whitespace-nowrap">
-                2026 Sacred but fully known. All rights reserved
+
+          {/* Policies & Charter */}
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-[color:var(--shop-muted)] uppercase">
+              Store Policies
+            </p>
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {policyLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-[14px] text-[color:var(--shop-ink-soft)] transition-colors hover:text-[color:var(--shop-accent)]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Dispatch & Location */}
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-[color:var(--shop-muted)] uppercase">
+              Bookshop Desk
+            </p>
+            <div className="mt-4 space-y-2 text-[14px] leading-[1.6] text-[color:var(--shop-ink-soft)]">
+              <p className="font-semibold text-[color:var(--shop-ink)]">Lagos, Nigeria</p>
+              <p>358 Herbert Macaulay Way, Yaba, Lagos</p>
+              <p className="pt-1 text-[12.5px] text-[color:var(--shop-muted)]">
+                Payments secured by Paystack • Nationwide Print Dispatch &amp; Instant PDF Delivery
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="flex flex-col justify-between gap-3 border-t border-[color:var(--shop-line)] pt-6 text-[13px] text-[color:var(--shop-muted)] sm:flex-row sm:items-center">
+          <p>© 2026 Sacred But Fully Known. All rights reserved.</p>
+          <p className="font-display italic">Independent Bookstore — Printed &amp; Digital Editions</p>
         </div>
       </div>
     </footer>

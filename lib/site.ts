@@ -1,17 +1,24 @@
 import "server-only";
 import { headers } from "next/headers";
 
+function isLoopback(host: string) {
+  const name = host.replace(/^\[|\]$/g, "").split(":")[0]?.toLowerCase();
+  return name === "localhost" || name === "127.0.0.1" || name === "::1";
+}
+
 export async function getSiteOrigin() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) return configured.replace(/\/$/, "");
+  const runtime = process.env.SITE_URL?.trim();
+  if (runtime) return runtime.replace(/\/$/, "");
 
   const headerStore = await headers();
-  const origin = headerStore.get("origin");
-  if (origin) return origin;
+  const forwardedHost = headerStore.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = headerStore.get("host")?.trim();
+  const proto = headerStore.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
+  const publicHost = [forwardedHost, host].find((value) => value && !isLoopback(value));
+  if (publicHost) return `${proto}://${publicHost}`;
 
-  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
-  const proto = headerStore.get("x-forwarded-proto") ?? "http";
-  if (host) return `${proto}://${host}`;
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
 
   return "http://localhost:3001";
 }

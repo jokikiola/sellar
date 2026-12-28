@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -40,26 +41,36 @@ export function AdminShell({ name, children }: { name: string; children: React.R
   const pathname = usePathname();
 
   return (
-    <div className="relative h-dvh overflow-hidden bg-[#e8edf5] text-[#14181b]">
+    <div className="relative h-dvh overflow-hidden bg-[color:var(--shop-bg-deep)] text-[color:var(--shop-ink)]">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(41,108,240,0.16),transparent_46%),radial-gradient(ellipse_at_bottom_right,rgba(4,139,220,0.1),transparent_40%)]"
+        className="pointer-events-none absolute inset-0"
+        style={{ backgroundImage: "var(--shop-glow)" }}
       />
       <div className="relative mx-auto flex h-full min-h-0 w-full max-w-[1440px] flex-col gap-4 px-4 py-4 desk:flex-row desk:items-stretch desk:gap-6 desk:px-6 desk:py-6">
-        <aside className="shrink-0 desk:h-full desk:w-[252px]">
-          <div className="flex flex-col rounded-[20px] border border-white/80 bg-white/90 p-3 shadow-[0_10px_40px_rgba(20,40,80,0.06)] backdrop-blur-md desk:h-full">
-            <div className="flex items-center gap-3 px-2 py-2">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[#296cf0] font-bold text-[14px] text-white">
-                {initials(name)}
-              </span>
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8b95a7] uppercase">Admin</p>
-                <p className="truncate text-[15px] font-semibold text-[#14181b]">{name}</p>
+        <aside className="shrink-0 desk:h-full desk:w-[260px]">
+          <div className="flex flex-col rounded-[24px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)]/95 p-3.5 shadow-[0_14px_44px_rgba(12,23,38,0.06)] backdrop-blur-md desk:h-full">
+            <div className="flex items-center justify-between gap-2 px-2 py-2">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[color:var(--shop-accent)] font-bold text-[14px] text-[color:var(--shop-accent-contrast)]">
+                  {initials(name)}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold tracking-[0.14em] text-[color:var(--shop-muted)] uppercase">
+                    Bookstore Admin
+                  </p>
+                  <p className="truncate font-display text-[16px] font-medium text-[color:var(--shop-ink)]">
+                    {name}
+                  </p>
+                </div>
               </div>
+              <ThemeToggle />
             </div>
+
             <nav className="mt-3 flex gap-1 overflow-x-auto desk:min-h-0 desk:flex-1 desk:flex-col desk:overflow-y-auto">
               {links.map((link) => {
-                const active = link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
+                const active =
+                  link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
                 const Icon = link.icon;
                 return (
                   <Link
@@ -67,8 +78,9 @@ export function AdminShell({ name, children }: { name: string; children: React.R
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex shrink-0 items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-[14px] font-medium text-[#5c6678] transition-colors hover:bg-[#f4f7fb] hover:text-[#14181b]",
-                      active && "bg-[#e8f0fe] font-bold text-[#296cf0] hover:bg-[#e8f0fe] hover:text-[#296cf0]",
+                      "flex shrink-0 items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-[14px] font-medium text-[color:var(--shop-ink-soft)] transition-colors hover:bg-[color:var(--shop-surface-muted)] hover:text-[color:var(--shop-ink)]",
+                      active &&
+                        "bg-[color:var(--shop-accent-soft)] font-semibold text-[color:var(--shop-accent)] hover:bg-[color:var(--shop-accent-soft)] hover:text-[color:var(--shop-accent)]",
                     )}
                   >
                     <Icon size={16} strokeWidth={active ? 2.4 : 2} />
@@ -77,9 +89,10 @@ export function AdminShell({ name, children }: { name: string; children: React.R
                 );
               })}
             </nav>
+
             <Link
               href="/home"
-              className="mt-3 flex items-center justify-between rounded-[12px] border border-[#e6ebf2] bg-[#f8fafc] px-3 py-2.5 text-[14px] font-semibold text-[#296cf0]"
+              className="mt-3 flex items-center justify-between rounded-[14px] border border-[color:var(--shop-line)] bg-[color:var(--shop-bg)] px-3.5 py-2.5 text-[14px] font-semibold text-[color:var(--shop-accent)] transition-colors hover:border-[color:var(--shop-accent)]"
             >
               View store
               <ArrowUpRight size={16} />

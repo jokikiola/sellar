@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { DownloadModal } from "@/components/download/download-modal";
 import { DownloadSkeleton } from "@/components/landing/section-skeletons";
@@ -26,7 +27,8 @@ async function DownloadGate({
     if (!data.user) return <DownloadModal mode="guest" format={product.slug} priceLabel={priceLabel} coverUrl={coverUrl} />;
     if (await hasPaidEcopy(product.slug)) return <DownloadModal mode="ready" format={product.slug} priceLabel={priceLabel} coverUrl={coverUrl} />;
     return <DownloadModal mode="pay" format={product.slug} priceLabel={priceLabel} coverUrl={coverUrl} />;
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return <DownloadModal mode="guest" format={product.slug} priceLabel={priceLabel} coverUrl={product.designCoverUrl || product.frontCoverUrl} />;
   }
 }

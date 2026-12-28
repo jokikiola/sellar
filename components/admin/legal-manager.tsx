@@ -41,15 +41,15 @@ export function LegalManager({ pages: initialPages }: { pages: LegalPage[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-[28px] font-semibold tracking-[-0.03em]">Legal pages</h1>
-        <p className="mt-1 text-[14px] text-[#626262]">
+        <h1 className="font-display text-[28px] font-medium tracking-[-0.02em] text-[color:var(--shop-ink)]">Legal pages</h1>
+        <p className="mt-1 text-[14px] text-[color:var(--shop-muted)]">
           Privacy policy, delivery and returns, and terms of use. These are the pages linked from the footer.
         </p>
       </div>
-      {error ? <p className="text-[14px] text-[#ff0c6d]">{error}</p> : null}
+      {error ? <p className="text-[14px] text-red-500">{error}</p> : null}
       {draft ? (
         <form
-          className="grid gap-3 rounded-xl bg-white p-4 ring-1 ring-[#14181b]/10"
+          className="grid gap-3 rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)] p-5"
           onSubmit={(event) => {
             event.preventDefault();
             saveMutation.mutate();
@@ -75,7 +75,7 @@ export function LegalManager({ pages: initialPages }: { pages: LegalPage[] }) {
               onChange={(event) => setDraft({ ...draft, body: event.target.value })}
             />
           </label>
-          <p className="text-[12px] text-[#626262]">Leave a blank line between paragraphs.</p>
+          <p className="text-[12px] text-[color:var(--shop-muted)]">Leave a blank line between paragraphs.</p>
           <div className="flex gap-2">
             <Button type="submit" disabled={saveMutation.isPending}>
               Save changes
@@ -86,10 +86,10 @@ export function LegalManager({ pages: initialPages }: { pages: LegalPage[] }) {
           </div>
         </form>
       ) : null}
-      <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-[#14181b]/10">
+      <div className="overflow-x-auto rounded-[20px] border border-[color:var(--shop-line)] bg-[color:var(--shop-surface)]">
         <table className="w-full min-w-[720px] border-collapse text-left text-[14px]">
           <thead>
-            <tr className="border-b border-[#f2f3f8] text-[12px] tracking-[0.04em] text-[#626262] uppercase">
+            <tr className="border-b border-[color:var(--shop-line)] text-[12px] tracking-[0.04em] text-[color:var(--shop-muted)] uppercase">
               {["Page", "Updated", ""].map((column) => (
                 <th key={column || "actions"} className="px-4 py-3 font-medium">
                   {column}
@@ -99,12 +99,12 @@ export function LegalManager({ pages: initialPages }: { pages: LegalPage[] }) {
           </thead>
           <tbody>
             {pages.map((page) => (
-              <tr key={page.slug} className="border-b border-[#f2f3f8] last:border-0">
+              <tr key={page.slug} className="border-b border-[color:var(--shop-line)] last:border-0">
                 <td className="px-4 py-3 align-top">
-                  <p className="font-medium text-[#14181b]">{page.title}</p>
-                  <p className="mt-1 text-[13px] text-[#626262]">/{page.slug}</p>
+                  <p className="font-medium text-[color:var(--shop-ink)]">{page.title}</p>
+                  <p className="mt-1 text-[13px] text-[color:var(--shop-muted)]">/{page.slug}</p>
                 </td>
-                <td className="px-4 py-3 align-top text-[#626262]">{legalUpdatedLabel(page.updatedAt) || "Not saved yet"}</td>
+                <td className="px-4 py-3 align-top text-[color:var(--shop-muted)]">{legalUpdatedLabel(page.updatedAt) || "Not saved yet"}</td>
                 <td className="px-4 py-3 text-right align-top">
                   <Button
                     type="button"
